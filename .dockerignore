@@ -1,0 +1,10 @@
+node_modules/
+test/
+scripts/
+data/
+.env
+.git/
+.gitignore
+README.md
+*.rar
+*.log
