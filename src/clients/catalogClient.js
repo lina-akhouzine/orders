@@ -1,8 +1,6 @@
 const { HttpError } = require("../errors");
 const { callJson } = require("./http");
 
-// Données de simulation = src/data/products.js du frontend.
-// Source de vérité réelle : le service Catalog (mode "rest").
 const STUB_PRODUCTS = [
   { id: 1, name: "Lenovo ThinkPad E14", price: 8499 },
   { id: 2, name: "Samsung Galaxy A55", price: 4299 },
@@ -13,11 +11,14 @@ const STUB_PRODUCTS = [
 ];
 
 // Interface : getProduct(id) -> { id, name, price } | null
-function createCatalogClient({ mode, url, timeoutMs }) {
+function createCatalogClient({ mode, url, timeoutMs, registryClient }) {
   if (mode === "rest") {
     return {
       async getProduct(id) {
-        const res = await callJson(url, `/products/${encodeURIComponent(id)}`, { timeoutMs });
+        const baseUrl = registryClient
+          ? await registryClient.getServiceUrl("catalog-service", url)
+          : url;
+        const res = await callJson(baseUrl, `/products/${encodeURIComponent(id)}`, { timeoutMs });
         if (res.status === 404) return null;
         if (!res.ok) throw new HttpError(502, "Erreur du service Catalog");
         return res.data;
