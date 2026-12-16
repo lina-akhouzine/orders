@@ -1,0 +1,69 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "rabbitmq"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: "rabbitmq"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: "rabbitmq"
+    spec:
+      containers:
+        - name: "rabbitmq"
+          image: "rabbitmq:3-management"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - name: "amqp"
+              containerPort: 5672
+          env:
+            - name: "RABBITMQ_DEFAULT_USER"
+              value: "msoa"
+            - name: "RABBITMQ_DEFAULT_PASS"
+              valueFrom:
+                secretKeyRef:
+                  name: "msoa-runtime"
+                  key: "rabbitmq-password"
+          command:
+            - "sh"
+            - "-ec"
+          args:
+            - |
+              chown rabbitmq:rabbitmq /var/lib/rabbitmq
+              chmod u+rwx /var/lib/rabbitmq
+              if [ -f /var/lib/rabbitmq/.erlang.cookie ]; then chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie; chmod 400 /var/lib/rabbitmq/.erlang.cookie; fi
+              exec docker-entrypoint.sh rabbitmq-server
+          startupProbe:
+            tcpSocket:
+              port: "amqp"
+            periodSeconds: 5
+            timeoutSeconds: 4
+            failureThreshold: 48
+          readinessProbe:
+            tcpSocket:
+              port: "amqp"
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: "amqp"
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "256Mi"
+            limits:
+              cpu: "700m"
+              memory: "700Mi"
+          volumeMounts:
+            - name: "data"
+              mountPath: "/var/lib/rabbitmq"
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "rabbitmq-data"
+      hostname: "rabbitmq"

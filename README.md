@@ -1,274 +1,122 @@
-# Orders Service — MSOA LAB 4
+# Orders Service — MSOA E-Commerce Microservices
 
-Microservice de gestion des commandes du projet e-commerce MSOA.
+**Réalisé par** Lina Akhouzine\
+**Professeur** Zouheir BANOU\
+**Formation** Master Big Data & Data Science\
+**Module** Microservice-Oriented Architecture
 
-## 1. Technologies utilisées
+Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans SQLite et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7. Les autres microservices sont déployés à partir des images de l'équipe.
 
-- Node.js
-- Express.js
-- SQLite (better-sqlite3)
-- gRPC
-- Protocol Buffers
-- @grpc/grpc-js
-- @grpc/proto-loader
-- Node.js Test Runner
+## Architecture
 
-## 2. Objectif du LAB 4
-
-Implémenter une communication synchrone entre Orders Service et Inventory Service en utilisant gRPC.
-
-Cette communication permet de consulter, vérifier, réserver et libérer le stock des produits.
-
-Les API REST existantes d'Orders sont conservées.
-
-## 3. Architecture
-
-Orders Service joue le rôle de client gRPC.
-
-Inventory Service joue le rôle de serveur gRPC.
-
-Les deux microservices utilisent le même contrat Protocol Buffers : `proto/inventory.proto`.
-
-La communication gRPC utilise HTTP/2 et le port 50051 par défaut.
-
-## 4. Contrat gRPC commun
-
-| RPC | Request | Response |
-|---|---|---|
-| GetStock | StockRequest | StockResponse |
-| CheckAvailability | ItemsRequest | AvailabilityResponse |
-| ReserveStock | ItemsRequest | OperationResponse |
-| ReleaseStock | ItemsRequest | OperationResponse |
-
-Le contrat permet de transmettre plusieurs produits dans une seule requête grâce à `repeated Item`.
-
-Le client Orders convertit automatiquement les identifiants `productId` en `product_id`.
-
-## 5. Installation
-
-```bash
-npm install
+```mermaid
+flowchart LR
+    Client[Navigateur ou client HTTP] --> Gateway[API Gateway]
+    Client --> Frontend[Frontend]
+    Gateway --> Auth[Auth]
+    Gateway --> Catalog[Catalog]
+    Gateway --> Inventory[Inventory]
+    Gateway --> Orders[Orders Service]
+    Gateway --> Payments[Payments]
+    Gateway --> Shipping[Shipping]
+    Orders -->|prix et produit en REST| Catalog
+    Orders -->|réserve ou libère le stock en gRPC| Inventory
+    Orders -->|contrôle du suivi en REST| Shipping
+    Payments -->|statut PAID en REST| Orders
+    Payments --> Rabbit[RabbitMQ]
+    Rabbit --> Shipping
+    Shipping -->|statut de livraison en REST| Orders
+    Orders --- DB[(SQLite Orders)]
+    Auth --> Kafka[Kafka]
+    Catalog --> Kafka
+    Kafka --> Analytics[Analytics]
 ```
 
-Sous PowerShell, créer le fichier `.env` s'il n'existe pas :
+```mermaid
+flowchart LR
+    Browser[Client] --> NGINX[NGINX]
+    NGINX -->|mode final| Service[Service Catalog ClusterIP]
+    Service --> A[Catalog Pod 1]
+    Service --> B[Catalog Pod 2]
+    Service --> C[Catalog Pod 3]
+    NGINX -->|autres routes| Gateway[Service API Gateway]
+    Gateway --> Orders[Orders Deployment · un écrivain]
+    Orders --> PVC[(PVC SQLite)]
+```
+
+Orders utilise **Node.js 22**, Express, SQLite et `better-sqlite3`. Le contrat [Inventory](proto/inventory.proto) repose sur Protocol Buffers et `@grpc/grpc-js`. Les clients Catalogue et Shipping utilisent REST. Inventory peut aussi être interrogé en REST ou simulé avec les modes locaux. Le Gateway fournit le registre de services. Dans le parcours collectif, Kafka transporte les événements de consultation et RabbitMQ déclenche le traitement d'expédition après paiement.
+
+## Fonctions et routes REST
+
+| Méthode et route Orders | Fonction |
+|---|---|
+| `GET /health` | État du service |
+| `GET /api/orders?userId=<id>` | Commandes de l'utilisateur |
+| `GET /api/orders/:id` | Détail d'une commande |
+| `POST /api/orders` | Validation du panier, calcul des prix, réservation et création |
+| `PATCH /api/orders/:id/status` | Transition métier, notamment vers `PAID`, `SHIPPED` ou `DELIVERED` |
+| `POST /api/orders/:id/cancel` | Annulation si l'état le permet et restitution du stock |
+
+La création réserve les quantités avant la persistance. L'annulation transmet à Shipping l'en-tête Authorization reçu du client pour contrôler l'expédition et refuser l'annulation d'une commande déjà expédiée. Les détails du client gRPC et de la progression antérieure figurent dans le [README historique du LAB 4 et du début du LAB 6](https://github.com/lina-akhouzine/orders/blob/30d752b03247fd66f87429ac02af4b88a0952fe5/README.md).
+
+## Lancer Orders et exécuter les tests
+
+Prérequis · Node.js 22 et npm. Les commandes sont données pour PowerShell.
 
 ```powershell
-Copy-Item .env.example .env
-```
-
-Démarrer Orders Service :
-
-```bash
-npm start
-```
-
-URL : http://localhost:8084
-
-## 6. Modes de communication
-
-| Service | Modes disponibles |
-|---|---|
-| Catalog | stub, rest |
-| Inventory | stub, rest, grpc |
-| Shipping | stub, rest |
-
-Le mode stub permet de développer indépendamment des autres microservices.
-
-Le mode rest conserve la communication HTTP existante.
-
-Le mode grpc utilise les quatre méthodes RPC du contrat commun pour les opérations Inventory.
-
-## 7. Configuration gRPC
-
-Configurer le fichier `.env` :
-
-```ini
-CATALOG_MODE=stub
-INVENTORY_MODE=grpc
-SHIPPING_MODE=stub
-
-INVENTORY_GRPC_ADDRESS=127.0.0.1:50051
-INVENTORY_GRPC_TIMEOUT_MS=3000
-```
-
-Les autres paramètres sont documentés dans `.env.example`.
-
-## 8. Processus de création d'une commande
-
-1. Réception de la requête REST.
-2. Validation des données.
-3. Récupération des informations produits.
-4. Vérification du panier via CheckAvailability.
-5. Réservation atomique via ReserveStock.
-6. Enregistrement dans SQLite.
-7. Retour HTTP 201 avec le statut PENDING_PAYMENT.
-
-Si le stock est insuffisant, la commande est refusée avec une erreur HTTP 409.
-
-Si l'enregistrement de la commande échoue après la réservation, une compensation via ReleaseStock est tentée.
-
-## 9. Processus d'annulation
-
-Lors de l'annulation d'une commande, Orders utilise ReleaseStock pour restaurer les quantités réservées.
-
-La commande annulée possède le statut CANCELLED.
-
-## 10. Gestion des erreurs
-
-| Situation | Code HTTP |
-|---|---|
-| Requête invalide | 400 |
-| Produit inexistant (NOT_FOUND) | 404 |
-| Stock insuffisant | 409 |
-| Réservation refusée | 409 |
-| Erreur de communication | 502 |
-| Inventory indisponible | 503 |
-| Timeout gRPC | 504 |
-
-Le timeout par défaut est de 3000 ms.
-
-Aucune répétition automatique des opérations de réservation et de libération n'est ajoutée, afin de limiter les risques de modification multiple du stock.
-
-## 11. Mock Inventory
-
-Un serveur simulé permet de tester Orders indépendamment du véritable Inventory Service.
-
-Dans un premier terminal :
-
-```bash
-node scripts/mockInventoryGrpcServer.js
-```
-
-Le Mock expose :
-
-- Serveur gRPC : 127.0.0.1:50051
-- API REST de diagnostic : http://127.0.0.1:8083
-- Consultation du stock : GET /api/inventory/stock
-
-Dans un deuxième terminal :
-
-```bash
-npm start
-```
-
-Orders doit être configuré en mode grpc.
-
-Le stock du Mock est conservé en mémoire et réinitialisé à chaque redémarrage.
-
-## 12. Tests automatisés
-
-Exécuter les tests gRPC :
-
-```bash
-node --test test/inventoryGrpc.test.js
-```
-
-Exécuter tous les tests :
-
-```bash
+npm ci
 npm test
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm start
 ```
 
-La suite comprend 8 tests fonctionnels existants et 11 tests gRPC.
+Dans un autre terminal, exécuter `Invoke-RestMethod http://localhost:8084/health`. L'exemple d'environnement démarre avec des dépendances simulées et une base `data/orders.db` locale. Le [guide](docs/GUIDE_EXECUTION.md) présente les parcours avec les autres services.
 
-Les tests gRPC couvrent :
+## Docker et Docker Compose · LAB 6
 
-- Consultation du stock.
-- Stock suffisant.
-- Stock insuffisant.
-- Vérification de plusieurs produits.
-- Réservation.
-- Libération.
-- Réservation atomique refusée.
-- Produit inexistant.
-- Quantité invalide.
-- Timeout.
-- Serveur indisponible.
-
-Les tests automatisés démarrent leur propre serveur gRPC sur un port dynamique.
-
-## 13. Endpoints REST Orders
-
-| Méthode | Route | Description |
-|---|---|---|
-| GET | /health | État du service |
-| GET | /api/orders?userId= | Liste des commandes |
-| GET | /api/orders/{id} | Consulter une commande |
-| POST | /api/orders | Créer une commande |
-| PATCH | /api/orders/{id}/status | Modifier le statut |
-| POST | /api/orders/{id}/cancel | Annuler une commande |
-
-Format des erreurs :
-
-```json
-{
-    "message": "Error description"
-}
+```powershell
+docker build -t msoa-local/orders-service:1.0 .
+docker run --rm -p 127.0.0.1:18084:8084 -e REGISTRY_ENABLED=false msoa-local/orders-service:1.0
 ```
 
-## 14. Communication avec Payments et Shipping
+Dans un autre terminal, vérifier `Invoke-RestMethod http://127.0.0.1:18084/health`. Pour lancer la plateforme complète, créer une configuration locale à partir de [.env.compose.example](.env.compose.example), en suivant le [guide d'exécution](docs/GUIDE_EXECUTION.md). Le Compose publié utilise `linnakh/orders-sevice:1.0-labs67` pour Orders et les images d'équipe pour les autres services. [compose.dev.yaml](compose.dev.yaml) permet de reconstruire Orders seul.
 
-Payments utilise l'endpoint PATCH /api/orders/{orderId}/status avec le statut PAID après un paiement réussi.
-
-Shipping utilise le même endpoint avec les statuts SHIPPED et DELIVERED.
-
-Ces communications REST existantes sont conservées.
-
-## 15. Configuration du frontend
-
-Dans `src/config/backend.js` :
-
-```javascript
-ORDERS: "rest"
+```powershell
+docker compose -p msoa-labs --env-file .env.labs-test config --quiet
+docker compose -p msoa-labs --env-file .env.labs-test up -d --pull missing --wait
+pwsh -File scripts/Test-Parcours.ps1
+pwsh -File scripts/Test-Persistance.ps1
 ```
 
-## 16. Intégration avec le véritable Inventory Service
+Sur la pile complète, le frontend est sur [localhost:5173](http://localhost:5173/) et le Gateway sur [localhost:8080](http://localhost:8080/health).
 
-Les deux microservices doivent utiliser le même contrat `inventory.proto`.
+## Kubernetes et NGINX · LAB 7
 
-Pour connecter Orders au véritable Inventory Service :
-
-1. Arrêter le Mock Inventory.
-2. Démarrer Inventory Service.
-3. Configurer INVENTORY_GRPC_ADDRESS.
-4. Activer INVENTORY_MODE=grpc.
-5. Redémarrer Orders Service.
-6. Exécuter les tests d'intégration.
-
-Inventory doit garantir la réservation atomique des articles et respecter les comportements métier convenus pour les quatre RPC.
-
-La compatibilité avec le véritable serveur reste à confirmer par des tests d'intégration.
-
-## 17. Structure des fichiers gRPC
-
-```text
-MSOA-E-com-orders-service/
-├── proto/
-│   └── inventory.proto
-├── scripts/
-│   └── mockInventoryGrpcServer.js
-├── src/
-│   ├── clients/
-│   │   ├── inventoryClient.js
-│   │   └── inventoryGrpcClient.js
-│   └── config.js
-├── test/
-│   └── inventoryGrpc.test.js
-├── .env.example
-├── .gitignore
-├── package.json
-├── package-lock.json
-└── README.md
+```powershell
+kubectl --context docker-desktop get nodes
+pwsh -File scripts/Deploy-Kubernetes.ps1
+kubectl --context docker-desktop -n msoa-labs get deployments,pods,services,pvc
+kubectl --context docker-desktop -n msoa-labs port-forward svc/api-gateway 18081:8080
 ```
 
-## 18. Limites et périmètre
+Dans un second terminal, lancer `pwsh -File scripts/Test-Parcours.ps1 -BaseUrl http://127.0.0.1:18081`. Les [manifests](k8s/kustomization.yaml) définissent les Deployments, Services internes, sondes et PVC. L'[expérience NGINX](docs/DEMONSTRATION.md) compare un upstream pondéré avec des IP de Pods à un proxy utilisant le Service Catalog. Elle supprime un Pod de test et conserve le nouveau lot dans un dossier distinct.
 
-Cette implémentation concerne exclusivement la communication gRPC côté Orders Service.
+## Résultats observés
 
-Le Mock Inventory est réservé aux tests et au développement.
+| Contrôle | Résultat |
+|---|---|
+| Tests automatisés | Orders **19/19**. Catalog **7/7** et Shipping **3/3** vérifiés lors de l'intégration d'équipe |
+| Parcours Compose et Kubernetes | Livraison jusqu'à `DELIVERED`, puis annulation d'une seconde commande avec restitution de son stock |
+| Persistance | Le marqueur SQLite reste présent après recréation du conteneur Orders |
+| NGINX pondéré | **20, 40 et 60** réponses HTTP 200 sur 120, avec les poids 1, 2 et 3 |
+| Panne et reprise | Catalog revient à 3/3. L'ancienne IP provoque **6 HTTP 504** dans le lot statique. Le Service stable donne **120 HTTP 200** |
+| Audit académique | **57 validées, 5 partielles et 1 bloquée** sur 63 |
 
-La communication gRPC sans TLS est réservée à l'environnement local.
+Le passage à trois réplicas reste bloqué pour les cinq écrivains SQLite. Ils utilisent un seul Pod et leur propre PVC. La recette sur le poste du collègue reste à constater. Le rapport analyse la transition vers 2.0 comme un scénario de conception. [Détail des résultats et preuves](docs/VALIDATION.md)
 
-Le contrat actuel ne contient pas d'identifiant d'opération permettant de garantir l'idempotence des réservations et des libérations. Une interruption réseau pendant une opération de modification du stock peut donc rendre son résultat incertain.
+## Dossier de soutenance
 
-Aucune implémentation Kafka ou RabbitMQ n'est incluse dans cette partie du LAB 4.
+- [État de départ](docs/ETAT_EXISTANT.md) et [architecture](docs/ARCHITECTURE.md)
+- [Rapport LAB 6 — Docker et Compose](docs/RAPPORT_LAB6.md) et [rapport LAB 7 — Kubernetes et NGINX](docs/RAPPORT_LAB7.md)
+- [Matrice de conformité](docs/MATRICE_CONFORMITE.md), [analyse SQLite](docs/PERSISTANCE_SQLITE.md) et [audit du registre](docs/REGISTRE.md)
+- [Guide d'exécution et recette sans sources](docs/GUIDE_EXECUTION.md), [démonstration](docs/DEMONSTRATION.md), [captures](docs/CAPTURES.md) et [questions de soutenance](docs/QUESTIONS_SOUTENANCE.md)

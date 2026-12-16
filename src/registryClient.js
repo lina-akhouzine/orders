@@ -37,10 +37,11 @@ function createRegistryClient({
       logger.warn(
         `[Orders][Registry] Registration failed (${err.message}). Retrying in ${registryConfig.retryMs}ms...`
       );
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        registerSelf();
-      }, registryConfig.retryMs);
+    } finally {
+      if (!stopped) {
+        retryTimer = setTimeout(registerSelf, registryConfig.retryMs);
+        retryTimer.unref();
+      }
     }
   }
 

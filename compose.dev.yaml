@@ -1,0 +1,6 @@
+# Construction locale d’Orders; les autres services utilisent les images du registre.
+services:
+  orders-service:
+    image: msoa-local/orders-service:1.0
+    build:
+      context: .

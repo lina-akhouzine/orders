@@ -114,7 +114,7 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
       return repo.findById(id);
     },
 
-    async cancel(id) {
+    async cancel(id, authorization) {
       const order = this.get(id);
 
       if (!CANCELLABLE.includes(order.status)) {
@@ -122,7 +122,7 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
       }
 
       // Règle métier : une commande déjà expédiée ne peut plus être annulée
-      const shipment = await shipping.getShipmentByOrder(id);
+      const shipment = await shipping.getShipmentByOrder(id, authorization);
       if (shipment && !["PREPARING", "CANCELLED"].includes(shipment.status)) {
         throw new HttpError(409, "Cannot cancel an order that has already been shipped.");
       }

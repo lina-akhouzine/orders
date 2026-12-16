@@ -1,0 +1,304 @@
+# Déploiement sans code source avec les images de l'équipe.
+services:
+  api-gateway:
+    image: "mrmohamedassab/msoa-api-gateway:1.0"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+    environment:
+      PORT: "8080"
+      FRONTEND_ORIGIN: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8080/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  auth-service:
+    image: "mrmohamedassab/msoa-auth-service:1.0"
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      PORT: "8081"
+      JWT_SECRET: "${LAB_JWT_SECRET:?Set LAB_JWT_SECRET}"
+      FRONTEND_URL: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+      DB_FILE: "/app/data/auth.db"
+      GATEWAY_URL: "http://api-gateway:8080"
+      SERVICE_NAME: "auth-service"
+      SERVICE_ADDRESS: "http://auth-service:8081"
+      KAFKA_ENABLED: "true"
+      KAFKA_BROKER: "kafka:9092"
+      KAFKA_TOPIC: "users"
+    volumes:
+      - auth_data:/app/data
+    healthcheck:
+      test: ["CMD","node","-e","require('node:net').connect(8081, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  catalog-service:
+    image: "mrmohamedassab/msoa-catalog-service:1.0"
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: "8082"
+      CORS_ALLOWED_ORIGINS: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      CATALOG_KAFKA_ENABLED: "true"
+      CATALOG_REGISTRY_ENABLED: "true"
+      CATALOG_REGISTRY_GATEWAY_URL: "http://api-gateway:8080"
+      CATALOG_REGISTRY_SERVICE_NAME: "catalog-service"
+      CATALOG_REGISTRY_SERVICE_ADDRESS: "http://catalog-service:8082"
+    volumes:
+      - catalog_data:/app/data
+    healthcheck:
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8082; printf 'GET /products HTTP/1.0\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test \"$$code\" = 200"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  inventory-service:
+    image: "mrmohamedassab/msoa-inventory-service:1.0"
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+    environment:
+      PORT: "8083"
+      GRPC_PORT: "50051"
+      DB_FILE: "/app/db/inventory.db"
+      FRONTEND_URL: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+      ORDERS_SERVICE_URL: "http://orders-service:8084"
+      CATALOG_SERVICE_URL: "http://catalog-service:8082"
+      REGISTRY_URL: "http://api-gateway:8080"
+      SERVICE_NAME: "inventory-service"
+      SERVICE_ADDRESS: "http://inventory-service:8083"
+    volumes:
+      - inventory_data:/app/db
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8083/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  orders-service:
+    image: "${ORDERS_IMAGE:-linnakh/orders-sevice:1.0-labs67}"
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+    environment:
+      PORT: "8084"
+      HOST: "0.0.0.0"
+      DB_PATH: "/app/data/orders.db"
+      FRONTEND_ORIGIN: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+      CATALOG_MODE: "rest"
+      CATALOG_URL: "http://catalog-service:8082"
+      INVENTORY_MODE: "grpc"
+      INVENTORY_URL: "http://inventory-service:8083"
+      HTTP_TIMEOUT_MS: "10000"
+      INVENTORY_GRPC_TIMEOUT_MS: "8000"
+      INVENTORY_GRPC_ADDRESS: "inventory-service:50051"
+      SHIPPING_MODE: "rest"
+      SHIPPING_URL: "http://shipping-service:8086"
+      REGISTRY_ENABLED: "true"
+      REGISTRY_URL: "http://api-gateway:8080"
+      REGISTRY_SERVICE_NAME: "orders-service"
+      PUBLIC_URL: "http://orders-service:8084"
+    volumes:
+      - orders_data:/app/data
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8084/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  payments-service:
+    image: "hassan514saissi/payments-service:1.0"
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      orders-service:
+        condition: service_healthy
+    environment:
+      DB_URL: "jdbc:sqlite:/opt/payara/data/payments.db"
+      FRONTEND_URL: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+      ORDERS_SERVICE_URL: "http://orders-service:8084/api/orders"
+      RABBITMQ_HOST: "rabbitmq"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: "${LAB_RABBITMQ_USER:-msoa}"
+      RABBITMQ_PASSWORD: "${LAB_RABBITMQ_PASSWORD:?Set LAB_RABBITMQ_PASSWORD}"
+      GATEWAY_URL: "http://api-gateway:8080"
+      SERVICE_NAME: "payments-service"
+      SERVICE_ADDRESS: "http://payments-service:8085"
+    volumes:
+      - payments_data:/opt/payara/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8085/api/payments"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  shipping-service:
+    image: "mrmohamedassab/msoa-shipping-service:1.0"
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      orders-service:
+        condition: service_healthy
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8086"
+      DB_PATH: "/app/data/shipping.db"
+      JWT_SECRET: "${LAB_JWT_SECRET:?Set LAB_JWT_SECRET}"
+      FRONTEND_ORIGIN: "${FRONTEND_ORIGIN:-http://localhost:5173}"
+      ORDERS_URL: "http://orders-service:8084"
+      REGISTRY_ENABLED: "true"
+      REGISTRY_URL: "http://api-gateway:8080"
+      REGISTRY_SERVICE_NAME: "shipping-service"
+      PUBLIC_URL: "http://shipping-service:8086"
+      RABBITMQ_ENABLED: "true"
+      RABBITMQ_URL: "amqp://${LAB_RABBITMQ_USER:-msoa}:${LAB_RABBITMQ_PASSWORD:?Set LAB_RABBITMQ_PASSWORD}@rabbitmq:5672"
+      RABBITMQ_QUEUE: "shipping_requests"
+    volumes:
+      - shipping_data:/app/data
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8086/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  analytics-consumer:
+    image: "mrmohamedassab/msoa-analytics:1.0"
+    restart: unless-stopped
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  frontend:
+    image: "mrmohamedassab/msoa-frontend:1.0"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","wget","-qO","/dev/null","http://127.0.0.1/"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  rabbitmq:
+    image: "rabbitmq:3-management"
+    hostname: rabbitmq
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        chown rabbitmq:rabbitmq /var/lib/rabbitmq
+        chmod u+rwx /var/lib/rabbitmq
+        if [ -f /var/lib/rabbitmq/.erlang.cookie ]; then
+          chown rabbitmq:rabbitmq /var/lib/rabbitmq/.erlang.cookie
+          chmod 400 /var/lib/rabbitmq/.erlang.cookie
+        fi
+        exec docker-entrypoint.sh rabbitmq-server
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: "${LAB_RABBITMQ_USER:-msoa}"
+      RABBITMQ_DEFAULT_PASS: "${LAB_RABBITMQ_PASSWORD:?Set LAB_RABBITMQ_PASSWORD}"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD","gosu","rabbitmq","rabbitmq-diagnostics","-q","check_port_connectivity"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  kafka:
+    image: "apache/kafka:3.9.0"
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: "/var/lib/kafka/data"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9092"]
+      interval: 5s
+      timeout: 12s
+      retries: 24
+      start_period: 30s
+  gateway-registration:
+    image: mrmohamedassab/msoa-api-gateway:1.0
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    entrypoint: ["node", "-e"]
+    command:
+      - |
+        const targets = {"auth-service":8081,"catalog-service":8082,"inventory-service":8083,
+                         "orders-service":8084,"payments-service":8085,"shipping-service":8086};
+        const gateway = "http://api-gateway:8080/registry";
+        async function reconcile() {
+          try {
+            const current = await fetch(gateway + "/services", {signal: AbortSignal.timeout(3000)});
+            if (!current.ok) throw new Error("registre HTTP " + current.status);
+            const registered = await current.json();
+            for (const [name, port] of Object.entries(targets)) {
+              if (registered[name]) continue;
+              const response = await fetch(gateway + "/register", {
+                method: "POST", headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({name, address: "http://" + name + ":" + port}),
+                signal: AbortSignal.timeout(3000),
+              });
+              if (!response.ok) throw new Error(name + ": HTTP " + response.status);
+            }
+          } catch (error) { console.warn(error.message); }
+          setTimeout(reconcile, 5000);
+        }
+        reconcile();
+networks:
+  default:
+    driver: bridge
+volumes:
+  auth_data:
+  catalog_data:
+  inventory_data:
+  orders_data:
+  payments_data:
+  shipping_data:
+  rabbitmq_data:
+  kafka_data:

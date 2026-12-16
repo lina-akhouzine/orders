@@ -1,9 +1,49 @@
-node_modules
+# Dépendances, outils et résultats locaux
+node_modules/
+.npm-cache/
+.npm/
+.pnpm-store/
+.yarn/cache/
+target/
+dist/
+coverage/
+*.log
+*.tmp
+*.temp
+*.swp
+.DS_Store
+Thumbs.db
+docs/preuves-soutenance*/
+docs/captures/
+
+# Paramètres qui restent sur la machine
 .env
-# Local SQLite databases
+.env.*
+!.env.example
+!.env.compose.example
+.npmrc
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*.kubeconfig
+id_rsa
+id_ed25519
+
+# Bases générées et journaux SQLite
 data/
 *.db
 *.db-shm
 *.db-wal
+*.db-journal
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Les autres composants sont fournis par leurs images publiées.
+services/

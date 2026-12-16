@@ -1,0 +1,103 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "orders-service"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: "orders-service"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: "orders-service"
+    spec:
+      initContainers:
+        - name: initialize-orders-permissions
+          image: linnakh/orders-sevice:1.0-labs67
+          securityContext:
+            runAsUser: 0
+          command: ["sh", "-ec"]
+          args:
+            - |
+              chown 1000:1000 /app/data
+              for file in /app/data/orders.db /app/data/orders.db-wal /app/data/orders.db-shm; do
+                if [ -e "$file" ]; then chown 1000:1000 "$file"; fi
+              done
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      containers:
+        - name: "orders-service"
+          image: "linnakh/orders-sevice:1.0-labs67"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - name: "http"
+              containerPort: 8084
+          env:
+            - name: "PORT"
+              value: "8084"
+            - name: "HOST"
+              value: "0.0.0.0"
+            - name: "DB_PATH"
+              value: "/app/data/orders.db"
+            - name: "FRONTEND_ORIGIN"
+              value: "http://localhost:5173"
+            - name: "CATALOG_MODE"
+              value: "rest"
+            - name: "CATALOG_URL"
+              value: "http://catalog-service:8082"
+            - name: "INVENTORY_MODE"
+              value: "grpc"
+            - name: "INVENTORY_URL"
+              value: "http://inventory-service:8083"
+            - name: HTTP_TIMEOUT_MS
+              value: "10000"
+            - name: INVENTORY_GRPC_TIMEOUT_MS
+              value: "8000"
+            - name: "INVENTORY_GRPC_ADDRESS"
+              value: "inventory-service:50051"
+            - name: "SHIPPING_MODE"
+              value: "rest"
+            - name: "SHIPPING_URL"
+              value: "http://shipping-service:8086"
+            - name: "REGISTRY_ENABLED"
+              value: "true"
+            - name: "REGISTRY_URL"
+              value: "http://api-gateway:8080"
+            - name: "REGISTRY_SERVICE_NAME"
+              value: "orders-service"
+            - name: "PUBLIC_URL"
+              value: "http://orders-service:8084"
+          startupProbe:
+            httpGet:
+              path: "/health"
+              port: "http"
+            periodSeconds: 5
+            timeoutSeconds: 4
+            failureThreshold: 48
+          readinessProbe:
+            httpGet:
+              path: "/health"
+              port: "http"
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: "http"
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "75m"
+              memory: "96Mi"
+            limits:
+              cpu: "400m"
+              memory: "256Mi"
+          volumeMounts:
+            - name: "data"
+              mountPath: "/app/data"
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "orders-service-data"

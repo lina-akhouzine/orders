@@ -1,0 +1,75 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "payments-service"
+spec:
+  replicas: 1
+  strategy:
+    type: "Recreate"
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: "payments-service"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: "payments-service"
+    spec:
+      containers:
+        - name: "payments-service"
+          image: "hassan514saissi/payments-service:1.0"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - name: "http"
+              containerPort: 8085
+          env:
+            - name: "DB_URL"
+              value: "jdbc:sqlite:/opt/payara/data/payments.db"
+            - name: "FRONTEND_URL"
+              value: "http://localhost:5173"
+            - name: "ORDERS_SERVICE_URL"
+              value: "http://orders-service:8084/api/orders"
+            - name: "RABBITMQ_HOST"
+              value: "rabbitmq"
+            - name: "RABBITMQ_PORT"
+              value: "5672"
+            - name: "RABBITMQ_USERNAME"
+              value: "msoa"
+            - name: "RABBITMQ_PASSWORD"
+              valueFrom:
+                secretKeyRef:
+                  name: "msoa-runtime"
+                  key: "rabbitmq-password"
+            - name: "GATEWAY_URL"
+              value: "http://api-gateway:8080"
+            - name: "SERVICE_NAME"
+              value: "payments-service"
+            - name: "SERVICE_ADDRESS"
+              value: "http://payments-service:8085"
+          startupProbe:
+            exec:
+              command: ["wget", "-qO", "/dev/null", "http://127.0.0.1:8085/api/payments"]
+            periodSeconds: 5
+            timeoutSeconds: 4
+            failureThreshold: 48
+          readinessProbe:
+            exec:
+              command: ["wget", "-qO", "/dev/null", "http://127.0.0.1:8085/api/payments"]
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: "http"
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1200Mi"
+          volumeMounts:
+            - name: "data"
+              mountPath: "/opt/payara/data"
+      volumes:
+        - name: "data"
+          persistentVolumeClaim:
+            claimName: "payments-service-data"

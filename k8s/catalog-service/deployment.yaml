@@ -1,0 +1,63 @@
+apiVersion: "apps/v1"
+kind: "Deployment"
+metadata:
+  name: "catalog-service"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: "catalog-service"
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: "catalog-service"
+    spec:
+      containers:
+        - name: "catalog-service"
+          image: "mrmohamedassab/msoa-catalog-service:1.0"
+          imagePullPolicy: "IfNotPresent"
+          ports:
+            - name: "http"
+              containerPort: 8082
+          env:
+            - name: "SERVER_PORT"
+              value: "8082"
+            - name: "CORS_ALLOWED_ORIGINS"
+              value: "http://localhost:5173"
+            - name: "SPRING_KAFKA_BOOTSTRAP_SERVERS"
+              value: "kafka:9092"
+            - name: "CATALOG_KAFKA_ENABLED"
+              value: "true"
+            - name: "CATALOG_REGISTRY_ENABLED"
+              value: "true"
+            - name: "CATALOG_REGISTRY_GATEWAY_URL"
+              value: "http://api-gateway:8080"
+            - name: "CATALOG_REGISTRY_SERVICE_NAME"
+              value: "catalog-service"
+            - name: "CATALOG_REGISTRY_SERVICE_ADDRESS"
+              value: "http://catalog-service:8082"
+            - name: "SPRING_DATASOURCE_URL"
+              value: "jdbc:sqlite:file:/app/data/catalog.db?mode=ro"
+          startupProbe:
+            httpGet:
+              path: "/products"
+              port: "http"
+            periodSeconds: 5
+            timeoutSeconds: 4
+            failureThreshold: 48
+          readinessProbe:
+            httpGet:
+              path: "/products"
+              port: "http"
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: "http"
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "150m"
+              memory: "384Mi"
+            limits:
+              cpu: "700m"
+              memory: "768Mi"

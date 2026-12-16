@@ -1,0 +1,4 @@
+"Pod","Address","Poids","Requetes200","ObservePct","TheoriePct","EcartPoints"
+"catalog-service-6f94955d9b-5pwpj","10.244.0.11:8082","1","20","16,67","16,67","0"
+"catalog-service-6f94955d9b-8nkmm","10.244.0.12:8082","2","40","33,33","33,33","0"
+"catalog-service-6f94955d9b-j4qbd","10.244.0.14:8082","3","60","50","50","0"

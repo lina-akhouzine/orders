@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-catalog
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nginx-catalog
+  ports:
+    - port: 8080
+      targetPort: http
