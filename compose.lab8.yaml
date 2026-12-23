@@ -1,0 +1,12 @@
+services:
+  orders-service:
+    depends_on: !reset {}
+    restart: "no"
+    environment:
+      REGISTRY_ENABLED: "false"
+      CATALOG_MODE: stub
+      INVENTORY_MODE: stub
+      SHIPPING_MODE: stub
+      DATABASE_URL: postgresql://root@host.docker.internal:26257/orders_lab8_test?sslmode=disable
+    ports:
+      - "127.0.0.1:18084-18085:8084"

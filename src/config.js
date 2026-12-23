@@ -7,6 +7,8 @@ module.exports = {
   host: process.env.HOST || "0.0.0.0",
   publicUrl: process.env.PUBLIC_URL || `http://127.0.0.1:${port}`,
   dbPath: process.env.DB_PATH || "./data/orders.db",
+  dbEngine: process.env.DB_ENGINE || "sqlite",
+  databaseUrl: process.env.DATABASE_URL || "",
   frontendOrigin: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
   timeoutMs: Number(process.env.HTTP_TIMEOUT_MS || 3000),
 

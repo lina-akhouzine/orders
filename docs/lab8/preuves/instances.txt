@@ -1,0 +1,15 @@
+NAME                           IMAGE                            COMMAND                  SERVICE          CREATED         STATUS                   PORTS
+orders-lab8-orders-service-1   msoa-local/orders-service:lab8   "docker-entrypoint.s…"   orders-service   2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:18084->8084/tcp
+orders-lab8-orders-service-2   msoa-local/orders-service:lab8   "docker-entrypoint.s…"   orders-service   2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:18085->8084/tcp
+NAME                                 READY   STATUS    RESTARTS   AGE     IP           NODE                    NOMINATED NODE   READINESS GATES
+pod/orders-service-5d7894cdb-bldgm   1/1     Running   0          2m14s   10.244.0.6   desktop-control-plane   <none>           <none>
+pod/orders-service-5d7894cdb-p6nlt   1/1     Running   0          2m14s   10.244.0.5   desktop-control-plane   <none>           <none>
+
+NAME                     TYPE           CLUSTER-IP     EXTERNAL-IP            PORT(S)    AGE     SELECTOR
+service/cockroachdb      ExternalName   <none>         host.docker.internal   <none>     2m38s   <none>
+service/orders-service   ClusterIP      10.96.26.184   <none>                 8084/TCP   2m38s   app.kubernetes.io/name=orders-service
+POST A http://127.0.0.1:18084/api/orders -> d1d00ad0-d046-4cf7-ada8-cee0487caeff | GET B http://127.0.0.1:18085/api/orders -> d1d00ad0-d046-4cf7-ada8-cee0487caeff PENDING_PAYMENT 4299
+PATCH B -> PAID | GET A -> d1d00ad0-d046-4cf7-ada8-cee0487caeff PAID
+Pods A orders-service-5d7894cdb-bldgm B orders-service-5d7894cdb-p6nlt
+POST A 626a3f92-8db7-47ce-a1cf-b2cbab21a638 GET B 626a3f92-8db7-47ce-a1cf-b2cbab21a638 PENDING_PAYMENT
+PATCH B PAID | GET A 626a3f92-8db7-47ce-a1cf-b2cbab21a638 PAID

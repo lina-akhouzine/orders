@@ -3,9 +3,7 @@ kind: "Deployment"
 metadata:
   name: "orders-service"
 spec:
-  replicas: 1
-  strategy:
-    type: "Recreate"
+  replicas: 2
   selector:
     matchLabels:
       app.kubernetes.io/name: "orders-service"
@@ -14,24 +12,9 @@ spec:
       labels:
         app.kubernetes.io/name: "orders-service"
     spec:
-      initContainers:
-        - name: initialize-orders-permissions
-          image: linnakh/orders-sevice:1.0-labs67
-          securityContext:
-            runAsUser: 0
-          command: ["sh", "-ec"]
-          args:
-            - |
-              chown 1000:1000 /app/data
-              for file in /app/data/orders.db /app/data/orders.db-wal /app/data/orders.db-shm; do
-                if [ -e "$file" ]; then chown 1000:1000 "$file"; fi
-              done
-          volumeMounts:
-            - name: data
-              mountPath: /app/data
       containers:
         - name: "orders-service"
-          image: "linnakh/orders-sevice:1.0-labs67"
+          image: "msoa-local/orders-service:lab8"
           imagePullPolicy: "IfNotPresent"
           ports:
             - name: "http"
@@ -41,8 +24,10 @@ spec:
               value: "8084"
             - name: "HOST"
               value: "0.0.0.0"
-            - name: "DB_PATH"
-              value: "/app/data/orders.db"
+            - name: DB_ENGINE
+              value: cockroachdb
+            - name: DATABASE_URL
+              value: "postgresql://root@cockroachdb:26257/orders_db?sslmode=disable"
             - name: "FRONTEND_ORIGIN"
               value: "http://localhost:5173"
             - name: "CATALOG_MODE"
@@ -94,10 +79,3 @@ spec:
             limits:
               cpu: "400m"
               memory: "256Mi"
-          volumeMounts:
-            - name: "data"
-              mountPath: "/app/data"
-      volumes:
-        - name: "data"
-          persistentVolumeClaim:
-            claimName: "orders-service-data"

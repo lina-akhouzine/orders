@@ -1,0 +1,3 @@
+SQLite integrity: ('ok',) foreign_key_check: []
+orders 1 rows identical across all columns
+order_items 2 rows identical across all columns

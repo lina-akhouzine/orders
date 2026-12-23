@@ -93,7 +93,7 @@ services:
       retries: 24
       start_period: 30s
   orders-service:
-    image: "${ORDERS_IMAGE:-linnakh/orders-sevice:1.0-labs67}"
+    image: "${ORDERS_IMAGE:-msoa-local/orders-service:lab8}"
     restart: unless-stopped
     depends_on:
       api-gateway:
@@ -103,7 +103,8 @@ services:
     environment:
       PORT: "8084"
       HOST: "0.0.0.0"
-      DB_PATH: "/app/data/orders.db"
+      DB_ENGINE: cockroachdb
+      DATABASE_URL: "${ORDERS_DATABASE_URL:-postgresql://root@host.docker.internal:26257/orders_db?sslmode=disable}"
       FRONTEND_ORIGIN: "${FRONTEND_ORIGIN:-http://localhost:5173}"
       CATALOG_MODE: "rest"
       CATALOG_URL: "http://catalog-service:8082"
@@ -118,8 +119,6 @@ services:
       REGISTRY_URL: "http://api-gateway:8080"
       REGISTRY_SERVICE_NAME: "orders-service"
       PUBLIC_URL: "http://orders-service:8084"
-    volumes:
-      - orders_data:/app/data
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:8084/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
@@ -297,7 +296,6 @@ volumes:
   auth_data:
   catalog_data:
   inventory_data:
-  orders_data:
   payments_data:
   shipping_data:
   rabbitmq_data:

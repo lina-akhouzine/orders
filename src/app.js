@@ -13,11 +13,11 @@ function createApp({ orderService, frontendOrigin }) {
   app.get("/health", (_req, res) => res.json({ service: "orders", status: "UP" }));
 
   app.get("/api/orders", wrap(async (req, res) => {
-    res.json(orderService.list(req.query.userId));
+    res.json(await orderService.list(req.query.userId));
   }));
 
   app.get("/api/orders/:id", wrap(async (req, res) => {
-    res.json(orderService.get(req.params.id));
+    res.json(await orderService.get(req.params.id));
   }));
 
   app.post("/api/orders", wrap(async (req, res) => {
@@ -25,7 +25,7 @@ function createApp({ orderService, frontendOrigin }) {
   }));
 
   app.patch("/api/orders/:id/status", wrap(async (req, res) => {
-    res.json(orderService.updateStatus(req.params.id, req.body?.status));
+    res.json(await orderService.updateStatus(req.params.id, req.body?.status));
   }));
 
   app.post("/api/orders/:id/cancel", wrap(async (req, res) => {

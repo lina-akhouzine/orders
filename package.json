@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "test:lab8": "node --test scripts/lab8.test.cjs",
     "test": "node --test test/*.test.js"
   },
   "engines": {
@@ -18,6 +19,7 @@
     "better-sqlite3": "^11.5.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.0"
+    "express": "^4.21.0",
+    "pg": "^8.23.1"
   }
 }

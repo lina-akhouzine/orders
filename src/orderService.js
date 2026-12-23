@@ -47,13 +47,13 @@ function validateCreate(body) {
 
 function createOrderService({ repo, catalog, inventory, shipping }) {
   return {
-    list(userId) {
+    async list(userId) {
       if (!isText(userId)) throw new HttpError(400, "Le paramètre userId est obligatoire.");
       return repo.findByUser(userId);
     },
 
-    get(id) {
-      const order = repo.findById(id);
+    async get(id) {
+      const order = await repo.findById(id);
       if (!order) throw new HttpError(404, "Order not found.");
       return order;
     },
@@ -81,7 +81,7 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
 
       // 3. Enregistrement. Si la base échoue, on compense en libérant le stock.
       try {
-        return repo.create({
+        return await repo.create({
           id: crypto.randomUUID(),
           userId,
           customer,
@@ -91,31 +91,32 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
           createdAt: new Date().toISOString(),
         });
       } catch (err) {
+        if (err.commitUnknown) throw err;
         await inventory.release(toReserve).catch(() => {});
         throw err;
       }
     },
 
     // Appelé par Payments (-> PAID) et Shipping/frontend (-> SHIPPED, DELIVERED)
-    updateStatus(id, status) {
+    async updateStatus(id, status) {
       if (!STATUSES.includes(status)) throw new HttpError(400, `Statut invalide : ${status}`);
       if (status === "CANCELLED") {
         throw new HttpError(400, "Utilisez POST /api/orders/{id}/cancel pour annuler (libération du stock).");
       }
 
-      const order = this.get(id);
+      const order = await this.get(id);
       if (!TRANSITIONS[order.status].includes(status)) {
         throw new HttpError(409, `Invalid transition: ${order.status} → ${status}`);
       }
       // Mise à jour conditionnelle : protège contre deux requêtes simultanées
-      if (!repo.setStatusIf(id, order.status, status)) {
+      if (!await repo.setStatusIf(id, order.status, status)) {
         throw new HttpError(409, "La commande a été modifiée entre-temps, réessayez.");
       }
       return repo.findById(id);
     },
 
     async cancel(id, authorization) {
-      const order = this.get(id);
+      const order = await this.get(id);
 
       if (!CANCELLABLE.includes(order.status)) {
         throw new HttpError(409, "This order cannot be cancelled.");
@@ -128,14 +129,14 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
       }
 
       // On verrouille l'état AVANT de libérer le stock (évite une double libération)
-      if (!repo.setStatusIf(id, order.status, "CANCELLED")) {
+      if (!await repo.setStatusIf(id, order.status, "CANCELLED")) {
         throw new HttpError(409, "This order cannot be cancelled.");
       }
 
       try {
         await inventory.release(order.items.map(({ productId, quantity }) => ({ productId, quantity })));
       } catch (err) {
-        repo.setStatusIf(id, "CANCELLED", order.status); // rollback : stock non restauré
+        await repo.setStatusIf(id, "CANCELLED", order.status); // rollback : stock non restauré
         throw err;
       }
 

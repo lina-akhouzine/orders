@@ -21,7 +21,7 @@ resources:
   - "kafka/service.yaml"
   - "namespace.yaml"
   - "orders-service/deployment.yaml"
-  - "orders-service/pvc.yaml"
+  - "orders-service/database.yaml"
   - "orders-service/service.yaml"
   - "payments-service/deployment.yaml"
   - "payments-service/pvc.yaml"

@@ -5,7 +5,21 @@
 **Formation** Master Big Data & Data Science\
 **Module** Microservice-Oriented Architecture
 
-Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans SQLite et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7. Les autres microservices sont déployés à partir des images de l'équipe.
+Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7. Les autres microservices sont déployés à partir des images de l'équipe.
+
+## LAB 8 — Problème 1
+
+Les instances Orders partagent CockroachDB. Suivre le [guide PowerShell](docs/lab8/GUIDE_EXECUTION.md) pour préparer orders_lab8_test et les déploiements isolés. Sur la machine préparée, lancer les commandes suivantes.
+
+```powershell
+npm test
+npm run test:lab8
+./scripts/demo-lab8.ps1
+```
+
+[Rapport](docs/lab8/RAPPORT_PROBLEME_1.md) · [Architecture](docs/lab8/ARCHITECTURE.md) · [Résultats](docs/lab8/RESULTATS_TESTS.md) · [Matrice](docs/lab8/MATRICE_VALIDATION.md)
+
+Les sections historiques ci-dessous décrivent les LAB 6 et 7 au commit bb13a92. Sur cette branche les manifests Orders utilisent le tag local lab8 et une base réseau. Pour reproduire la démonstration, utiliser le guide LAB 8.
 
 ## Architecture
 
