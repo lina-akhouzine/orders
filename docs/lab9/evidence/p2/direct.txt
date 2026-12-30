@@ -1,0 +1,103 @@
+Local ephemeral issuer
+namespace/orders-lab9-p2 unchanged
+configmap/jwt-public-key configured
+service/cockroachdb unchanged
+service/orders-service unchanged
+deployment.apps/orders-service configured
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders-service" rollout to finish: 1 old replicas are pending termination...
+deployment "orders-service" successfully rolled out
+namespace/orders-lab9 unchanged
+configmap/jwt-public-key configured
+service/cockroachdb unchanged
+service/orders-service unchanged
+deployment.apps/orders-service configured
+Waiting for deployment "orders-service" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "orders-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders-service" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "orders-service" rollout to finish: 1 old replicas are pending termination...
+deployment "orders-service" successfully rolled out
+horizontalpodautoscaler.autoscaling/orders-hpa unchanged
+pod/lab9-client condition met
+Direct Orders port-forward 8084
+health 200 JSON OK
+missing 401 unauthorized WWW-Authenticate: Bearer
+expired 401 unauthorized WWW-Authenticate: Bearer
+badSignature 401 unauthorized WWW-Authenticate: Bearer
+wrongAudience 401 unauthorized WWW-Authenticate: Bearer
+create 201 JSON OK
+other customer 403 forbidden
+other cancel 403 forbidden
+customer SHIPPED 403 forbidden
+owner 200 JSON OK
+admin 200 JSON OK
+admin list 200 JSON OK
+owner PAID (lab only) 200 JSON OK
+admin SHIPPED 200 JSON OK
+Compose isolated 18094
+health 200 JSON OK
+missing 401 unauthorized WWW-Authenticate: Bearer
+expired 401 unauthorized WWW-Authenticate: Bearer
+badSignature 401 unauthorized WWW-Authenticate: Bearer
+wrongAudience 401 unauthorized WWW-Authenticate: Bearer
+create 201 JSON OK
+other customer 403 forbidden
+other cancel 403 forbidden
+customer SHIPPED 403 forbidden
+owner 200 JSON OK
+admin 200 JSON OK
+admin list 200 JSON OK
+owner PAID (lab only) 200 JSON OK
+admin SHIPPED 200 JSON OK
+TAP version 13
+# orders-service-d9f4d8cfc-4lvl8 cockroachdb DELIVERED 798 2
+# orders-service-d9f4d8cfc-9jgk7 cockroachdb DELIVERED 798 2
+# orders-service-d9f4d8cfc-ccsn7 cockroachdb DELIVERED 798 2
+# Subtest: HPA CPU and live Deployment
+ok 1 - HPA CPU and live Deployment
+  ---
+  duration_ms: 352.112
+  type: 'test'
+  ...
+# Subtest: every active Orders pod reads the shared migrated order
+ok 2 - every active Orders pod reads the shared migrated order
+  ---
+  duration_ms: 1697.9548
+  type: 'test'
+  ...
+# Subtest: drain70: health responses, bounds and controller decision
+ok 3 - drain70: health responses, bounds and controller decision
+  ---
+  duration_ms: 4.837
+  type: 'test'
+  ...
+# Subtest: flash540: health responses, bounds and controller decision
+ok 4 - flash540: health responses, bounds and controller decision
+  ---
+  duration_ms: 4.9652
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2216.6582

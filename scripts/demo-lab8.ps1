@@ -1,5 +1,9 @@
 $ErrorActionPreference = 'Stop'
 function Invoke-OrdersDemo {
+    # The current Compose image requires a signed customer identity.
+    $jwt = (Get-Content -Raw (Join-Path $PSScriptRoot ../test-tokens.json) | ConvertFrom-Json).customer
+    if (!$jwt) { throw 'Missing customer token' }
+    $headers = @{Authorization = "Bearer $jwt"}
     $body = @{
         userId = "lab8-$([guid]::NewGuid())"
         customer = @{ name = 'Test'; address = 'Test'; city = 'Test' }
@@ -8,13 +12,13 @@ function Invoke-OrdersDemo {
     $a = 'http://127.0.0.1:18084/api/orders'
     $b = 'http://127.0.0.1:18085/api/orders'
     $json = 'application/json'
-    $created = Invoke-RestMethod $a -Method Post -ContentType $json -Body $body
+    $created = Invoke-RestMethod -Headers $headers $a -Method Post -ContentType $json -Body $body
     $id = $created.id
-    $read = Invoke-RestMethod "$b/$id"
+    $read = Invoke-RestMethod -Headers $headers "$b/$id"
     if (!$id -or $read.id -ne $id -or $read.status -ne 'PENDING_PAYMENT' -or $read.total -ne 4299) { throw 'GET B' }
     "POST A $a -> $id | GET B $b -> $($read.id) $($read.status) $($read.total)"
-    $paid = Invoke-RestMethod "$b/$id/status" -Method Patch -ContentType $json -Body '{"status":"PAID"}'
-    $read = Invoke-RestMethod "$a/$id"
+    $paid = Invoke-RestMethod -Headers $headers "$b/$id/status" -Method Patch -ContentType $json -Body '{"status":"PAID"}'
+    $read = Invoke-RestMethod -Headers $headers "$a/$id"
     if ($paid.status -ne 'PAID' -or $read.status -ne 'PAID') { throw 'PATCH B' }
     "PATCH B -> $($paid.status) | GET A -> $($read.id) $($read.status)"
 }

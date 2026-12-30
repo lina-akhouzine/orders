@@ -1,0 +1,253 @@
+> order-service@1.0.0 test
+> node --test test/*.test.js
+
+TAP version 13
+# Subtest: public health
+ok 1 - public health
+  ---
+  duration_ms: 121.3165
+  type: 'test'
+  ...
+# Subtest: 401 missing
+ok 2 - 401 missing
+  ---
+  duration_ms: 22.9566
+  type: 'test'
+  ...
+# Subtest: 401 expired
+ok 3 - 401 expired
+  ---
+  duration_ms: 18.6495
+  type: 'test'
+  ...
+# Subtest: 401 malformed
+ok 4 - 401 malformed
+  ---
+  duration_ms: 18.3559
+  type: 'test'
+  ...
+# Subtest: 401 signature
+ok 5 - 401 signature
+  ---
+  duration_ms: 23.5806
+  type: 'test'
+  ...
+# Subtest: 401 audience
+ok 6 - 401 audience
+  ---
+  duration_ms: 14.4984
+  type: 'test'
+  ...
+# Subtest: 401 issuer
+ok 7 - 401 issuer
+  ---
+  duration_ms: 12.1728
+  type: 'test'
+  ...
+# Subtest: 401 algorithm
+ok 8 - 401 algorithm
+  ---
+  duration_ms: 15.6375
+  type: 'test'
+  ...
+# Subtest: 401 missingExp
+ok 9 - 401 missingExp
+  ---
+  duration_ms: 23.1385
+  type: 'test'
+  ...
+# Subtest: 401 textExp
+ok 10 - 401 textExp
+  ---
+  duration_ms: 29.9898
+  type: 'test'
+  ...
+# Subtest: 401 missingSub
+ok 11 - 401 missingSub
+  ---
+  duration_ms: 13.8629
+  type: 'test'
+  ...
+# Subtest: 401 numericSub
+ok 12 - 401 numericSub
+  ---
+  duration_ms: 10.3565
+  type: 'test'
+  ...
+# Subtest: 401 blankSub
+ok 13 - 401 blankSub
+  ---
+  duration_ms: 16.1268
+  type: 'test'
+  ...
+# Subtest: 401 paddedSub
+ok 14 - 401 paddedSub
+  ---
+  duration_ms: 12.6474
+  type: 'test'
+  ...
+# Subtest: 401 missingRole
+ok 15 - 401 missingRole
+  ---
+  duration_ms: 13.7887
+  type: 'test'
+  ...
+# Subtest: 401 invalidRole
+ok 16 - 401 invalidRole
+  ---
+  duration_ms: 21.9644
+  type: 'test'
+  ...
+# Subtest: 401 future
+ok 17 - 401 future
+  ---
+  duration_ms: 16.4211
+  type: 'test'
+  ...
+# Subtest: 401 excessiveLifetime
+ok 18 - 401 excessiveLifetime
+  ---
+  duration_ms: 17.111
+  type: 'test'
+  ...
+# Subtest: clock tolerance and single audience
+ok 19 - clock tolerance and single audience
+  ---
+  duration_ms: 23.9267
+  type: 'test'
+  ...
+# Subtest: body and query cannot override customer identity
+ok 20 - body and query cannot override customer identity
+  ---
+  duration_ms: 77.2342
+  type: 'test'
+  ...
+# Subtest: ownership, role and lab payment exception
+ok 21 - ownership, role and lab payment exception
+  ---
+  duration_ms: 49.7128
+  type: 'test'
+  ...
+# Subtest: gRPC : GetStock
+ok 22 - gRPC : GetStock
+  ---
+  duration_ms: 109.6278
+  type: 'test'
+  ...
+# Subtest: gRPC : stock suffisant
+ok 23 - gRPC : stock suffisant
+  ---
+  duration_ms: 17.198
+  type: 'test'
+  ...
+# Subtest: gRPC : stock insuffisant
+ok 24 - gRPC : stock insuffisant
+  ---
+  duration_ms: 9.2882
+  type: 'test'
+  ...
+# Subtest: gRPC : verification de plusieurs produits
+ok 25 - gRPC : verification de plusieurs produits
+  ---
+  duration_ms: 13.8525
+  type: 'test'
+  ...
+# Subtest: gRPC : ReserveStock
+ok 26 - gRPC : ReserveStock
+  ---
+  duration_ms: 16.3987
+  type: 'test'
+  ...
+# Subtest: gRPC : ReleaseStock
+ok 27 - gRPC : ReleaseStock
+  ---
+  duration_ms: 20.9655
+  type: 'test'
+  ...
+# Subtest: gRPC : reservation atomique refusee
+ok 28 - gRPC : reservation atomique refusee
+  ---
+  duration_ms: 14.5564
+  type: 'test'
+  ...
+# Subtest: gRPC : produit inconnu - 404
+ok 29 - gRPC : produit inconnu - 404
+  ---
+  duration_ms: 5.0887
+  type: 'test'
+  ...
+# Subtest: gRPC : quantite invalide - 400
+ok 30 - gRPC : quantite invalide - 400
+  ---
+  duration_ms: 1.056
+  type: 'test'
+  ...
+# Subtest: gRPC : timeout - 504
+ok 31 - gRPC : timeout - 504
+  ---
+  duration_ms: 119.3218
+  type: 'test'
+  ...
+# Subtest: gRPC : serveur indisponible
+ok 32 - gRPC : serveur indisponible
+  ---
+  duration_ms: 37.1193
+  type: 'test'
+  ...
+# Subtest: création : calcule le total côté serveur et réserve le stock
+ok 33 - création : calcule le total côté serveur et réserve le stock
+  ---
+  duration_ms: 219.5794
+  type: 'test'
+  ...
+# Subtest: stock insuffisant : 409, aucune commande créée, stock inchangé (atomique)
+ok 34 - stock insuffisant : 409, aucune commande créée, stock inchangé (atomique)
+  ---
+  duration_ms: 40.338
+  type: 'test'
+  ...
+# Subtest: validation : panier vide, produit inconnu, quantité invalide, userId absent
+ok 35 - validation : panier vide, produit inconnu, quantité invalide, userId absent
+  ---
+  duration_ms: 47.6575
+  type: 'test'
+  ...
+# Subtest: les commandes sont isolées par utilisateur ; 404 sur id inconnu
+ok 36 - les commandes sont isolées par utilisateur ; 404 sur id inconnu
+  ---
+  duration_ms: 46.9092
+  type: 'test'
+  ...
+# Subtest: transitions : PENDING_PAYMENT → PAID → SHIPPED → DELIVERED, le reste est refusé
+ok 37 - transitions : PENDING_PAYMENT → PAID → SHIPPED → DELIVERED, le reste est refusé
+  ---
+  duration_ms: 57.0188
+  type: 'test'
+  ...
+# Subtest: annulation autorisée : stock restauré ; double annulation refusée
+ok 38 - annulation autorisée : stock restauré ; double annulation refusée
+  ---
+  duration_ms: 23.9162
+  type: 'test'
+  ...
+# Subtest: annulation refusée si expédiée (commande SHIPPED ou shipment SHIPPED)
+ok 39 - annulation refusée si expédiée (commande SHIPPED ou shipment SHIPPED)
+  ---
+  duration_ms: 54.1647
+  type: 'test'
+  ...
+# Subtest: shipment en PREPARING : l'annulation reste possible
+ok 40 - shipment en PREPARING : l'annulation reste possible
+  ---
+  duration_ms: 23.555
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3284.1104

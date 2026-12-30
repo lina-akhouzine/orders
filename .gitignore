@@ -25,6 +25,7 @@ docs/captures/
 secrets/
 credentials/
 *.pem
+test-tokens.json
 *.key
 *.p12
 *.pfx

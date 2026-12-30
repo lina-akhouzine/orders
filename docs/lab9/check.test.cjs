@@ -24,8 +24,15 @@ test("every active Orders pod reads the shared migrated order", () => {
     const env = Object.fromEntries(pod.spec.containers[0].env.map(e => [e.name,e.value]));
     assert.equal(env.DB_ENGINE, "cockroachdb");
     assert.equal(new URL(env.DATABASE_URL).pathname, "/orders_db");
-    const result = kubectl("exec",pod.metadata.name,"--","node","-e",
-      'fetch("http://127.0.0.1:8084/api/orders/6b08a5db-a010-4499-981f-a6dd278c0bca").then(r=>r.json()).then(o=>console.log(o.status,o.total,o.items.length))');
+    const admin = process.env.ORDERS_TEST_ADMIN ||
+      JSON.parse(fs.readFileSync(__dirname + "/../../test-tokens.json", "utf8")).admin;
+    assert.ok(admin, "Missing ADMIN token");
+    // stdin avoids including credentials in process arguments and kubectl errors.
+    const result = execFileSync("kubectl", ["-n","orders-lab9","exec","-i",pod.metadata.name,"--","node","-e",
+      'const token=require("fs").readFileSync(0,"utf8").trim();' +
+      'fetch("http://127.0.0.1:8084/api/orders/6b08a5db-a010-4499-981f-a6dd278c0bca",{headers:{Authorization:"Bearer "+token}})' +
+      '.then(r=>r.json()).then(o=>console.log(o.status,o.total,o.items?.length))'],
+      {encoding:"utf8", input:admin});
     console.log(pod.metadata.name,env.DB_ENGINE,result.trim());
     assert.equal(result.trim(),"DELIVERED 798 2");
   }

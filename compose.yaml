@@ -93,7 +93,7 @@ services:
       retries: 24
       start_period: 30s
   orders-service:
-    image: "${ORDERS_IMAGE:-msoa-local/orders-service:lab8}"
+    image: "${ORDERS_IMAGE:-msoa-local/orders-service:lab9}"
     restart: unless-stopped
     depends_on:
       api-gateway:
@@ -103,6 +103,8 @@ services:
     environment:
       PORT: "8084"
       HOST: "0.0.0.0"
+      JWT_PUBLIC_KEY_PATH: /etc/jwt/jwt-public.pem
+      JWT_AUDIENCE: orders-service
       DB_ENGINE: cockroachdb
       DATABASE_URL: "${ORDERS_DATABASE_URL:-postgresql://root@host.docker.internal:26257/orders_db?sslmode=disable}"
       FRONTEND_ORIGIN: "${FRONTEND_ORIGIN:-http://localhost:5173}"
@@ -119,6 +121,13 @@ services:
       REGISTRY_URL: "http://api-gateway:8080"
       REGISTRY_SERVICE_NAME: "orders-service"
       PUBLIC_URL: "http://orders-service:8084"
+    volumes:
+      - type: bind
+        source: "${ORDERS_PUBLIC_KEY_FILE:-./jwt-public.pem}"
+        target: /etc/jwt/jwt-public.pem
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:8084/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s

@@ -16,3 +16,7 @@ scripts
 docs
 k8s
 compose*.yaml
+**/*.pem
+**/*.key
+**/test-tokens.json
+**/secrets
