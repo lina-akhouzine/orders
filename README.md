@@ -5,9 +5,11 @@
 **Formation** Master Big Data & Data Science\
 **Module** Microservice-Oriented Architecture
 
-Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7 ainsi que du problème 1 des LAB 8 et 9. Les autres microservices sont déployés à partir des images de l'équipe.
+Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7, du problème 1 du LAB 8 et des problèmes 1 et 2 du LAB 9. Les autres microservices sont déployés à partir des images de l'équipe.
 
 ## LAB 9 — Problème 2 · JWT dans Orders
+
+**La partie individuelle Orders est validée localement.** Les 52 tests ont réussi sans échec avec des clés de test temporaires. **L’intégration collective reste en attente.** L’équipe doit encore vérifier le parcours complet depuis le frontend, avec les JWT émis par Authentication et transmis par l’API Gateway.
 
 Seul `GET /health` reste public parmi les routes métier et de supervision. Les routes Orders vérifient les JWT RS256 dans le service. La démonstration locale ci-dessous utilise une clé temporaire et deux namespaces Docker Desktop. Elle nécessite CockroachDB, les bases du LAB 8 et Metrics Server. Avec les fichiers Authentication de l'équipe, retirer `--local`.
 
