@@ -5,7 +5,20 @@
 **Formation** Master Big Data & Data Science\
 **Module** Microservice-Oriented Architecture
 
-Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7. Les autres microservices sont déployés à partir des images de l'équipe.
+Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7 ainsi que du problème 1 des LAB 8 et 9. Les autres microservices sont déployés à partir des images de l'équipe.
+
+## LAB 9 — Problème 1 · Adaptation à la charge
+
+Le [HPA Kubernetes](k8s/orders-service/hpa.yaml) ajuste le nombre de pods Orders entre 1 et 6 avec une cible CPU de 70 %. Les essais démarrent avec trois pods et une demande de 200 mCPU par pod.
+
+| Scénario | Premier relevé CPU moyen | Réplicas observés | Preuves |
+|---|---:|---|---|
+| Heures normales | 47 mCPU (23 %) | 3 → 1 | [Suivi du HPA](docs/lab9/evidence/drain70/hpa.txt) |
+| Vente flash | 169 mCPU (84 %) | 3 → 4 → 6 | [Suivi du HPA](docs/lab9/evidence/flash540/hpa.txt) |
+
+Le [guide de reproduction](docs/lab9/PROBLEM1_IMPLEMENTATION.md) détaille les prérequis et les commandes PowerShell. La [validation](docs/lab9/PROBLEM1_VALIDATION.md) présente les 31 tests réussis, les écarts observés et les erreurs de connexion rencontrées avant l’ajout du délai d’arrêt.
+
+[Préparation](docs/lab9/setup.ps1) · [Simulations](docs/lab9/run.ps1) · [Générateur HTTP](docs/lab9/load.cjs) · [Tests](docs/lab9/check.test.cjs) · [Preuves expérimentales](docs/lab9/evidence)
 
 ## LAB 8 — Problème 1
 
