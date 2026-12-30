@@ -1,0 +1,4 @@
+NAME                     SERVICE                      AVAILABLE   AGE
+v1beta1.metrics.k8s.io   kube-system/metrics-server   True        6d10h
+NAMESPACE     NAME         REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+orders-lab9   orders-hpa   Deployment/orders-service   cpu: 82%/70%   1         6         6          79s

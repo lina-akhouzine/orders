@@ -1,0 +1,12 @@
+NAME                                             REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 0%/70%   1         6         1          2m29s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   1/1     1            1           13m
+
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/lab9-client                      1/1     Running   0          12m
+pod/orders-service-d58dd4456-fl5jz   1/1     Running   0          12m
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      1m           29Mi
+orders-service-d58dd4456-fl5jz   1m           32Mi

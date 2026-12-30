@@ -1,0 +1,8 @@
+2026-12-30T19:47:10.8152101+00:00 NAME         REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+2026-12-30T19:47:10.8359718+00:00 orders-hpa   Deployment/orders-service   cpu: <unknown>/70%   1         6         0          1s
+2026-12-30T19:47:24.4079085+00:00 orders-hpa   Deployment/orders-service   cpu: 23%/70%         1         6         3          15s
+2026-12-30T19:47:39.4330402+00:00 orders-hpa   Deployment/orders-service   cpu: 18%/70%         1         6         3          30s
+2026-12-30T19:47:54.4663126+00:00 orders-hpa   Deployment/orders-service   cpu: 23%/70%         1         6         3          45s
+2026-12-30T19:48:09.4921245+00:00 orders-hpa   Deployment/orders-service   cpu: 36%/70%         1         6         3          60s
+2026-12-30T19:48:24.5443094+00:00 orders-hpa   Deployment/orders-service   cpu: 26%/70%         1         6         3          75s
+2026-12-30T19:48:39.5668623+00:00 orders-hpa   Deployment/orders-service   cpu: 20%/70%         1         6         2          90s

@@ -1,0 +1,5 @@
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      94m          26Mi
+orders-service-d58dd4456-2vtrd   54m          24Mi
+orders-service-d58dd4456-cb6x7   144m         29Mi
+orders-service-d58dd4456-fl5jz   80m          25Mi

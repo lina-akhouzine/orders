@@ -1,0 +1,115 @@
+2026-12-30T19:52:32.4806410+00:00
+NAME                                             REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: <unknown>/70%   1         6         0          9s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   3/3     3            3           8m25s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      485m         42Mi
+orders-service-d58dd4456-cb6x7   170m         33Mi
+orders-service-d58dd4456-fl5jz   175m         32Mi
+orders-service-d58dd4456-tx6rj   162m         33Mi
+2026-12-30T19:52:41.3724625+00:00
+{"averageUtilization":84,"averageValue":"169m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 84%/70%   1         6         3          18s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   3/4     4            3           8m34s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      531m         42Mi
+orders-service-d58dd4456-cb6x7   187m         32Mi
+orders-service-d58dd4456-fl5jz   185m         32Mi
+orders-service-d58dd4456-tx6rj   162m         33Mi
+2026-12-30T19:52:50.1315998+00:00
+{"averageUtilization":84,"averageValue":"169m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 84%/70%   1         6         3          27s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   4/4     4            4           8m43s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      531m         42Mi
+orders-service-d58dd4456-cb6x7   187m         32Mi
+orders-service-d58dd4456-fl5jz   185m         32Mi
+orders-service-d58dd4456-tx6rj   162m         33Mi
+2026-12-30T19:52:58.7907447+00:00
+{"averageUtilization":89,"averageValue":"178m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 89%/70%   1         6         4          36s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   4/4     4            4           8m52s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      549m         43Mi
+orders-service-d58dd4456-cb6x7   187m         32Mi
+orders-service-d58dd4456-fl5jz   176m         32Mi
+orders-service-d58dd4456-tpvqd   169m         30Mi
+orders-service-d58dd4456-tx6rj   186m         33Mi
+2026-12-30T19:53:07.8268163+00:00
+{"averageUtilization":89,"averageValue":"178m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 89%/70%   1         6         4          45s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   4/4     4            4           9m1s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      549m         43Mi
+orders-service-d58dd4456-cb6x7   187m         32Mi
+orders-service-d58dd4456-fl5jz   176m         32Mi
+orders-service-d58dd4456-tpvqd   169m         30Mi
+orders-service-d58dd4456-tx6rj   186m         33Mi
+2026-12-30T19:53:16.5468720+00:00
+{"averageUtilization":91,"averageValue":"183m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 91%/70%   1         6         4          54s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   4/4     4            4           9m10s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      557m         43Mi
+orders-service-d58dd4456-cb6x7   166m         32Mi
+orders-service-d58dd4456-fl5jz   168m         32Mi
+orders-service-d58dd4456-tpvqd   223m         34Mi
+orders-service-d58dd4456-tx6rj   153m         33Mi
+2026-12-30T19:53:25.8593138+00:00
+{"averageUtilization":88,"averageValue":"177m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 88%/70%   1         6         4          64s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   4/6     6            4           9m20s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      538m         43Mi
+orders-service-d58dd4456-cb6x7   163m         32Mi
+orders-service-d58dd4456-fl5jz   160m         32Mi
+orders-service-d58dd4456-tpvqd   174m         34Mi
+orders-service-d58dd4456-tx6rj   166m         33Mi
+2026-12-30T19:53:36.3859826+00:00
+{"averageUtilization":88,"averageValue":"177m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 88%/70%   1         6         4          73s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   6/6     6            6           9m29s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      538m         43Mi
+orders-service-d58dd4456-cb6x7   163m         32Mi
+orders-service-d58dd4456-fl5jz   160m         32Mi
+orders-service-d58dd4456-tpvqd   174m         34Mi
+orders-service-d58dd4456-tx6rj   166m         33Mi
+2026-12-30T19:53:45.1066333+00:00
+{"averageUtilization":82,"averageValue":"165m"}
+NAME                                             REFERENCE                   TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/orders-hpa   Deployment/orders-service   cpu: 82%/70%   1         6         6          82s
+
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/orders-service   6/6     6            6           9m38s
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      519m         56Mi
+orders-service-d58dd4456-cb6x7   140m         32Mi
+orders-service-d58dd4456-d5ggd   160m         25Mi
+orders-service-d58dd4456-fl5jz   128m         32Mi
+orders-service-d58dd4456-jxt9t   148m         26Mi
+orders-service-d58dd4456-tpvqd   143m         34Mi
+orders-service-d58dd4456-tx6rj   137m         33Mi

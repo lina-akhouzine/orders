@@ -1,0 +1,20 @@
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+desktop-control-plane   1319m        16%      1012Mi          6%
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS       IMAGES                           SELECTOR
+deployment.apps/orders-service   3/3     3            3           7m34s   orders-service   msoa-local/orders-service:lab8   app.kubernetes.io/name=orders-service
+
+NAME                                 READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/lab9-client                      1/1     Running   0          6m49s   10.244.0.11   desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-cb6x7   1/1     Running   0          7m13s   10.244.0.8    desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-fl5jz   1/1     Running   0          7m13s   10.244.0.9    desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-tx6rj   1/1     Running   0          2m32s   10.244.0.12   desktop-control-plane   <none>           <none>
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      319m         13Mi
+orders-service-d58dd4456-cb6x7   136m         33Mi
+orders-service-d58dd4456-fl5jz   137m         33Mi
+orders-service-d58dd4456-tx6rj   163m         33Mi
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      552m         35Mi
+orders-service-d58dd4456-cb6x7   172m         33Mi
+orders-service-d58dd4456-fl5jz   161m         33Mi
+orders-service-d58dd4456-tx6rj   188m         33Mi

@@ -1,0 +1,14 @@
+2026-12-30T19:58:04.966Z { rate: 70, sent: 675, ok: 675, errors: 0, pending: 0 }
+2026-12-30T19:58:14.965Z { rate: 70, sent: 1356, ok: 1355, errors: 0, pending: 1 }
+2026-12-30T19:58:24.966Z { rate: 70, sent: 2026, ok: 2026, errors: 0, pending: 0 }
+2026-12-30T19:58:34.967Z { rate: 70, sent: 2631, ok: 2631, errors: 0, pending: 0 }
+2026-12-30T19:58:44.968Z { rate: 70, sent: 3279, ok: 3279, errors: 0, pending: 0 }
+2026-12-30T19:58:54.967Z { rate: 70, sent: 3956, ok: 3956, errors: 0, pending: 0 }
+2026-12-30T19:59:04.968Z { rate: 70, sent: 4636, ok: 4636, errors: 0, pending: 0 }
+2026-12-30T19:59:14.969Z { rate: 70, sent: 5322, ok: 5322, errors: 0, pending: 0 }
+2026-12-30T19:59:24.968Z { rate: 70, sent: 6003, ok: 6003, errors: 0, pending: 0 }
+2026-12-30T19:59:34.969Z { rate: 70, sent: 6687, ok: 6687, errors: 0, pending: 0 }
+2026-12-30T19:59:44.969Z { rate: 70, sent: 7362, ok: 7362, errors: 0, pending: 0 }
+2026-12-30T19:59:54.968Z { rate: 70, sent: 8045, ok: 8045, errors: 0, pending: 0 }
+2026-12-30T20:00:04.974Z { rate: 70, sent: 8710, ok: 8709, errors: 0, pending: 1 }
+2026-12-30T20:00:14.971Z { rate: 70, sent: 9386, ok: 9386, errors: 0, pending: 0 }

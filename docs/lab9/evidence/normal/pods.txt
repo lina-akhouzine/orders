@@ -1,0 +1,11 @@
+2026-12-30T19:47:10.4441915+00:00 NAME                             READY   STATUS    RESTARTS   AGE
+2026-12-30T19:47:10.4769625+00:00 lab9-client                      1/1     Running   0          2m18s
+2026-12-30T19:47:10.4774924+00:00 orders-service-d58dd4456-2vtrd   1/1     Running   0          2m42s
+2026-12-30T19:47:10.4779256+00:00 orders-service-d58dd4456-cb6x7   1/1     Running   0          2m42s
+2026-12-30T19:47:10.4781532+00:00 orders-service-d58dd4456-fl5jz   1/1     Running   0          2m42s
+2026-12-30T19:48:24.0253936+00:00 orders-service-d58dd4456-2vtrd   1/1     Running   0          3m56s
+2026-12-30T19:48:24.5633773+00:00 orders-service-d58dd4456-2vtrd   1/1     Terminating   0          3m56s
+2026-12-30T19:48:25.0261260+00:00 orders-service-d58dd4456-2vtrd   1/1     Terminating   0          3m57s
+2026-12-30T19:48:25.3754612+00:00 orders-service-d58dd4456-2vtrd   0/1     Completed     0          3m57s
+2026-12-30T19:48:26.0512580+00:00 orders-service-d58dd4456-2vtrd   0/1     Completed     0          3m58s
+2026-12-30T19:48:26.0614621+00:00 orders-service-d58dd4456-2vtrd   0/1     Completed     0          3m58s

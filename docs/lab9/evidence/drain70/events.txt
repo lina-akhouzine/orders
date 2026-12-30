@@ -1,0 +1,107 @@
+LAST SEEN   TYPE      REASON              OBJECT                                 MESSAGE
+15m         Normal    ScalingReplicaSet   deployment/orders-service              Scaled up replica set orders-service-d58dd4456 from 0 to 3
+15m         Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-fl5jz
+15m         Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-cb6x7
+15m         Normal    Scheduled           pod/orders-service-d58dd4456-cb6x7     Successfully assigned orders-lab9/orders-service-d58dd4456-cb6x7 to desktop-control-plane
+15m         Normal    Scheduled           pod/orders-service-d58dd4456-2vtrd     Successfully assigned orders-lab9/orders-service-d58dd4456-2vtrd to desktop-control-plane
+15m         Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-2vtrd
+15m         Normal    Scheduled           pod/orders-service-d58dd4456-fl5jz     Successfully assigned orders-lab9/orders-service-d58dd4456-fl5jz to desktop-control-plane
+15m         Normal    Pulled              pod/orders-service-d58dd4456-fl5jz     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+15m         Normal    Pulled              pod/orders-service-d58dd4456-cb6x7     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+15m         Normal    Created             pod/orders-service-d58dd4456-fl5jz     Container created
+15m         Normal    Pulled              pod/orders-service-d58dd4456-2vtrd     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+15m         Normal    Created             pod/orders-service-d58dd4456-cb6x7     Container created
+15m         Normal    Started             pod/orders-service-d58dd4456-fl5jz     Container started
+15m         Normal    Started             pod/orders-service-d58dd4456-2vtrd     Container started
+15m         Normal    Created             pod/orders-service-d58dd4456-2vtrd     Container created
+15m         Normal    Started             pod/orders-service-d58dd4456-cb6x7     Container started
+15m         Warning   Unhealthy           pod/orders-service-d58dd4456-fl5jz     Startup probe failed: Get "http://10.244.0.9:8084/health": dial tcp 10.244.0.9:8084: connect: connection refused
+15m         Warning   Unhealthy           pod/orders-service-d58dd4456-cb6x7     Startup probe failed: Get "http://10.244.0.8:8084/health": dial tcp 10.244.0.8:8084: connect: connection refused
+15m         Normal    Scheduled           pod/lab9-client                        Successfully assigned orders-lab9/lab9-client to desktop-control-plane
+15m         Normal    Pulled              pod/lab9-client                        Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+15m         Normal    Created             pod/lab9-client                        Container created
+15m         Normal    Started             pod/lab9-client                        Container started
+11m         Normal    SuccessfulRescale   horizontalpodautoscaler/orders-hpa     New size: 2; reason: All metrics below target
+2m36s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled down replica set orders-service-d58dd4456 from 3 to 2
+11m         Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-2vtrd
+11m         Normal    Killing             pod/orders-service-d58dd4456-2vtrd     Stopping container orders-service
+11m         Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-tx6rj
+11m         Normal    ScalingReplicaSet   deployment/orders-service              Scaled up replica set orders-service-d58dd4456 from 2 to 3
+11m         Normal    Scheduled           pod/orders-service-d58dd4456-tx6rj     Successfully assigned orders-lab9/orders-service-d58dd4456-tx6rj to desktop-control-plane
+11m         Normal    Created             pod/orders-service-d58dd4456-tx6rj     Container created
+11m         Normal    Started             pod/orders-service-d58dd4456-tx6rj     Container started
+11m         Normal    Pulled              pod/orders-service-d58dd4456-tx6rj     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+7m37s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled up replica set orders-service-d58dd4456 from 3 to 4
+7m37s       Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-tpvqd
+7m37s       Normal    Created             pod/orders-service-d58dd4456-tpvqd     Container created
+7m37s       Normal    Pulled              pod/orders-service-d58dd4456-tpvqd     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+7m37s       Normal    Scheduled           pod/orders-service-d58dd4456-tpvqd     Successfully assigned orders-lab9/orders-service-d58dd4456-tpvqd to desktop-control-plane
+7m37s       Normal    SuccessfulRescale   horizontalpodautoscaler/orders-hpa     New size: 4; reason: cpu resource utilization (percentage of request) above target
+7m36s       Normal    Started             pod/orders-service-d58dd4456-tpvqd     Container started
+6m52s       Normal    SuccessfulRescale   horizontalpodautoscaler/orders-hpa     New size: 6; reason: cpu resource utilization (percentage of request) above target
+6m52s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled up replica set orders-service-d58dd4456 from 4 to 6
+6m51s       Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-d5ggd
+6m51s       Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-jxt9t
+6m51s       Normal    Scheduled           pod/orders-service-d58dd4456-d5ggd     Successfully assigned orders-lab9/orders-service-d58dd4456-d5ggd to desktop-control-plane
+6m51s       Normal    Scheduled           pod/orders-service-d58dd4456-jxt9t     Successfully assigned orders-lab9/orders-service-d58dd4456-jxt9t to desktop-control-plane
+6m48s       Normal    Pulled              pod/orders-service-d58dd4456-jxt9t     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+6m47s       Normal    Created             pod/orders-service-d58dd4456-d5ggd     Container created
+6m47s       Normal    Pulled              pod/orders-service-d58dd4456-d5ggd     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+6m47s       Normal    Created             pod/orders-service-d58dd4456-jxt9t     Container created
+6m46s       Normal    Started             pod/orders-service-d58dd4456-jxt9t     Container started
+6m46s       Normal    Started             pod/orders-service-d58dd4456-d5ggd     Container started
+6m45s       Warning   Unhealthy           pod/orders-service-d58dd4456-d5ggd     Startup probe failed: Get "http://10.244.0.15:8084/health": dial tcp 10.244.0.15:8084: connect: connection refused
+6m45s       Warning   Unhealthy           pod/orders-service-d58dd4456-jxt9t     Startup probe failed: Get "http://10.244.0.14:8084/health": dial tcp 10.244.0.14:8084: connect: connection refused
+6m10s       Normal    Killing             pod/orders-service-d58dd4456-d5ggd     Stopping container orders-service
+6m10s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-d5ggd
+6m10s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-tpvqd
+6m10s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-jxt9t
+6m10s       Normal    Killing             pod/orders-service-d58dd4456-jxt9t     Stopping container orders-service
+6m10s       Normal    Killing             pod/orders-service-d58dd4456-tpvqd     Stopping container orders-service
+6m10s       Warning   Unhealthy           pod/orders-service-d58dd4456-jxt9t     Readiness probe failed: Get "http://10.244.0.14:8084/health": dial tcp 10.244.0.14:8084: connect: connection refused
+6m10s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled down replica set orders-service-d58dd4456 from 6 to 3
+4m14s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-cb6x7
+4m14s       Normal    Killing             pod/orders-service-d58dd4456-tx6rj     Stopping container orders-service
+4m14s       Normal    SuccessfulRescale   horizontalpodautoscaler/orders-hpa     New size: 1; reason: All metrics below target
+4m14s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled down replica set orders-service-d58dd4456 from 3 to 1
+4m14s       Normal    Killing             pod/orders-service-d58dd4456-cb6x7     Stopping container orders-service
+4m14s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-tx6rj
+2m43s       Normal    Scheduled           pod/orders-service-85575946bf-bhfjj    Successfully assigned orders-lab9/orders-service-85575946bf-bhfjj to desktop-control-plane
+2m43s       Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-2446r
+2m43s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled up replica set orders-service-85575946bf from 0 to 1
+2m43s       Normal    ScalingReplicaSet   deployment/orders-service              Scaled up replica set orders-service-d58dd4456 from 1 to 3
+2m43s       Normal    SuccessfulCreate    replicaset/orders-service-d58dd4456    Created pod: orders-service-d58dd4456-zx7p2
+2m43s       Normal    SuccessfulCreate    replicaset/orders-service-85575946bf   Created pod: orders-service-85575946bf-bhfjj
+2m43s       Normal    Scheduled           pod/orders-service-d58dd4456-zx7p2     Successfully assigned orders-lab9/orders-service-d58dd4456-zx7p2 to desktop-control-plane
+2m43s       Normal    Scheduled           pod/orders-service-d58dd4456-2446r     Successfully assigned orders-lab9/orders-service-d58dd4456-2446r to desktop-control-plane
+2m42s       Normal    Pulled              pod/orders-service-d58dd4456-zx7p2     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+2m42s       Normal    Created             pod/orders-service-d58dd4456-zx7p2     Container created
+2m42s       Normal    Created             pod/orders-service-85575946bf-bhfjj    Container created
+2m42s       Normal    Created             pod/orders-service-d58dd4456-2446r     Container created
+2m42s       Normal    Pulled              pod/orders-service-85575946bf-bhfjj    Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+2m42s       Normal    Pulled              pod/orders-service-d58dd4456-2446r     Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+2m41s       Normal    Started             pod/orders-service-d58dd4456-zx7p2     Container started
+2m41s       Normal    Started             pod/orders-service-d58dd4456-2446r     Container started
+2m41s       Normal    Started             pod/orders-service-85575946bf-bhfjj    Container started
+2m36s       Normal    Scheduled           pod/orders-service-85575946bf-pwvj5    Successfully assigned orders-lab9/orders-service-85575946bf-pwvj5 to desktop-control-plane
+2m36s       Normal    Pulled              pod/orders-service-85575946bf-pwvj5    Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+2m36s       Normal    Started             pod/orders-service-85575946bf-pwvj5    Container started
+2m36s       Normal    Created             pod/orders-service-85575946bf-pwvj5    Container created
+2m36s       Normal    SuccessfulCreate    replicaset/orders-service-85575946bf   Created pod: orders-service-85575946bf-pwvj5
+2m36s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-2446r
+26s         Normal    ScalingReplicaSet   deployment/orders-service              (combined from similar events): Scaled down replica set orders-service-85575946bf from 3 to 1
+2m35s       Normal    Killing             pod/orders-service-d58dd4456-2446r     Stopping container orders-service
+2m30s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-zx7p2
+2m30s       Normal    Scheduled           pod/orders-service-85575946bf-wkwgf    Successfully assigned orders-lab9/orders-service-85575946bf-wkwgf to desktop-control-plane
+2m30s       Normal    Killing             pod/orders-service-d58dd4456-zx7p2     Stopping container orders-service
+2m30s       Normal    SuccessfulCreate    replicaset/orders-service-85575946bf   Created pod: orders-service-85575946bf-wkwgf
+2m29s       Normal    Created             pod/orders-service-85575946bf-wkwgf    Container created
+2m29s       Normal    Pulled              pod/orders-service-85575946bf-wkwgf    Container image "msoa-local/orders-service:lab8" already present on machine and can be accessed by the pod
+2m28s       Normal    Started             pod/orders-service-85575946bf-wkwgf    Container started
+2m24s       Normal    SuccessfulDelete    replicaset/orders-service-d58dd4456    Deleted pod: orders-service-d58dd4456-fl5jz
+2m24s       Normal    Killing             pod/orders-service-d58dd4456-fl5jz     Stopping container orders-service
+26s         Normal    Killing             pod/orders-service-85575946bf-pwvj5    Stopping container orders-service
+26s         Normal    SuccessfulDelete    replicaset/orders-service-85575946bf   Deleted pod: orders-service-85575946bf-bhfjj
+26s         Normal    Killing             pod/orders-service-85575946bf-bhfjj    Stopping container orders-service
+26s         Normal    SuccessfulDelete    replicaset/orders-service-85575946bf   Deleted pod: orders-service-85575946bf-pwvj5
+26s         Normal    SuccessfulRescale   horizontalpodautoscaler/orders-hpa     New size: 1; reason: All metrics below target

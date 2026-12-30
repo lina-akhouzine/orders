@@ -1,0 +1,26 @@
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+desktop-control-plane   2036m        25%      1147Mi          7%
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS       IMAGES                           SELECTOR
+deployment.apps/orders-service   3/3     3            3           9m58s   orders-service   msoa-local/orders-service:lab8   app.kubernetes.io/name=orders-service
+
+NAME                                 READY   STATUS        RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/lab9-client                      1/1     Running       0          9m13s   10.244.0.11   desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-cb6x7   1/1     Running       0          9m37s   10.244.0.8    desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-d5ggd   1/1     Terminating   0          41s     10.244.0.15   desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-fl5jz   1/1     Running       0          9m37s   10.244.0.9    desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-jxt9t   1/1     Terminating   0          41s     10.244.0.14   desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-tpvqd   1/1     Terminating   0          87s     10.244.0.13   desktop-control-plane   <none>           <none>
+pod/orders-service-d58dd4456-tx6rj   1/1     Running       0          4m56s   10.244.0.12   desktop-control-plane   <none>           <none>
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      502m         56Mi
+orders-service-d58dd4456-cb6x7   123m         32Mi
+orders-service-d58dd4456-d5ggd   164m         30Mi
+orders-service-d58dd4456-fl5jz   128m         32Mi
+orders-service-d58dd4456-jxt9t   163m         30Mi
+orders-service-d58dd4456-tpvqd   117m         34Mi
+orders-service-d58dd4456-tx6rj   116m         33Mi
+NAME                             CPU(cores)   MEMORY(bytes)
+lab9-client                      159m         29Mi
+orders-service-d58dd4456-cb6x7   31m          33Mi
+orders-service-d58dd4456-fl5jz   29m          32Mi
+orders-service-d58dd4456-tx6rj   32m          33Mi

@@ -1,0 +1,17 @@
+2026-12-30T19:54:48.0350721+00:00 NAME                             READY   STATUS    RESTARTS   AGE
+2026-12-30T19:54:48.0709215+00:00 lab9-client                      1/1     Running   0          9m55s
+2026-12-30T19:54:48.0716038+00:00 orders-service-d58dd4456-cb6x7   1/1     Running   0          10m
+2026-12-30T19:54:48.0720271+00:00 orders-service-d58dd4456-fl5jz   1/1     Running   0          10m
+2026-12-30T19:54:48.0723744+00:00 orders-service-d58dd4456-tx6rj   1/1     Running   0          5m38s
+2026-12-30T19:56:01.9650216+00:00 orders-service-d58dd4456-tx6rj   1/1     Terminating   0          6m52s
+2026-12-30T19:56:01.9664651+00:00 orders-service-d58dd4456-cb6x7   1/1     Terminating   0          11m
+2026-12-30T19:56:02.0014310+00:00 orders-service-d58dd4456-tx6rj   1/1     Terminating   0          6m52s
+2026-12-30T19:56:02.0566602+00:00 orders-service-d58dd4456-cb6x7   1/1     Terminating   0          11m
+2026-12-30T19:56:02.4280928+00:00 orders-service-d58dd4456-tx6rj   0/1     Completed     0          6m53s
+2026-12-30T19:56:02.4867768+00:00 orders-service-d58dd4456-cb6x7   0/1     Completed     0          11m
+2026-12-30T19:56:03.4297934+00:00 orders-service-d58dd4456-cb6x7   0/1     Completed     0          11m
+2026-12-30T19:56:03.4495744+00:00 orders-service-d58dd4456-cb6x7   0/1     Completed     0          11m
+2026-12-30T19:56:03.4588876+00:00 orders-service-d58dd4456-cb6x7   0/1     Completed     0          11m
+2026-12-30T19:56:03.4795019+00:00 orders-service-d58dd4456-tx6rj   0/1     Completed     0          6m54s
+2026-12-30T19:56:03.4884830+00:00 orders-service-d58dd4456-tx6rj   0/1     Completed     0          6m54s
+2026-12-30T19:56:03.5029167+00:00 orders-service-d58dd4456-tx6rj   0/1     Completed     0          6m54s

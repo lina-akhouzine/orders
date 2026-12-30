@@ -1,0 +1,128 @@
+
+> order-service@1.0.0 test
+> node --test test/*.test.js
+
+TAP version 13
+# Subtest: gRPC : GetStock
+ok 1 - gRPC : GetStock
+  ---
+  duration_ms: 97.0365
+  type: 'test'
+  ...
+# Subtest: gRPC : stock suffisant
+ok 2 - gRPC : stock suffisant
+  ---
+  duration_ms: 18.2631
+  type: 'test'
+  ...
+# Subtest: gRPC : stock insuffisant
+ok 3 - gRPC : stock insuffisant
+  ---
+  duration_ms: 6.0026
+  type: 'test'
+  ...
+# Subtest: gRPC : verification de plusieurs produits
+ok 4 - gRPC : verification de plusieurs produits
+  ---
+  duration_ms: 6.6921
+  type: 'test'
+  ...
+# Subtest: gRPC : ReserveStock
+ok 5 - gRPC : ReserveStock
+  ---
+  duration_ms: 16.4903
+  type: 'test'
+  ...
+# Subtest: gRPC : ReleaseStock
+ok 6 - gRPC : ReleaseStock
+  ---
+  duration_ms: 18.5446
+  type: 'test'
+  ...
+# Subtest: gRPC : reservation atomique refusee
+ok 7 - gRPC : reservation atomique refusee
+  ---
+  duration_ms: 13.2351
+  type: 'test'
+  ...
+# Subtest: gRPC : produit inconnu - 404
+ok 8 - gRPC : produit inconnu - 404
+  ---
+  duration_ms: 4.2383
+  type: 'test'
+  ...
+# Subtest: gRPC : quantite invalide - 400
+ok 9 - gRPC : quantite invalide - 400
+  ---
+  duration_ms: 0.5866
+  type: 'test'
+  ...
+# Subtest: gRPC : timeout - 504
+ok 10 - gRPC : timeout - 504
+  ---
+  duration_ms: 116.261
+  type: 'test'
+  ...
+# Subtest: gRPC : serveur indisponible
+ok 11 - gRPC : serveur indisponible
+  ---
+  duration_ms: 29.1319
+  type: 'test'
+  ...
+# Subtest: création : calcule le total côté serveur et réserve le stock
+ok 12 - création : calcule le total côté serveur et réserve le stock
+  ---
+  duration_ms: 189.6558
+  type: 'test'
+  ...
+# Subtest: stock insuffisant : 409, aucune commande créée, stock inchangé (atomique)
+ok 13 - stock insuffisant : 409, aucune commande créée, stock inchangé (atomique)
+  ---
+  duration_ms: 37.4059
+  type: 'test'
+  ...
+# Subtest: validation : panier vide, produit inconnu, quantité invalide, userId absent
+ok 14 - validation : panier vide, produit inconnu, quantité invalide, userId absent
+  ---
+  duration_ms: 39.1327
+  type: 'test'
+  ...
+# Subtest: les commandes sont isolées par utilisateur ; 404 sur id inconnu
+ok 15 - les commandes sont isolées par utilisateur ; 404 sur id inconnu
+  ---
+  duration_ms: 32.197
+  type: 'test'
+  ...
+# Subtest: transitions : PENDING_PAYMENT → PAID → SHIPPED → DELIVERED, le reste est refusé
+ok 16 - transitions : PENDING_PAYMENT → PAID → SHIPPED → DELIVERED, le reste est refusé
+  ---
+  duration_ms: 46.2864
+  type: 'test'
+  ...
+# Subtest: annulation autorisée : stock restauré ; double annulation refusée
+ok 17 - annulation autorisée : stock restauré ; double annulation refusée
+  ---
+  duration_ms: 25.8166
+  type: 'test'
+  ...
+# Subtest: annulation refusée si expédiée (commande SHIPPED ou shipment SHIPPED)
+ok 18 - annulation refusée si expédiée (commande SHIPPED ou shipment SHIPPED)
+  ---
+  duration_ms: 48.7726
+  type: 'test'
+  ...
+# Subtest: shipment en PREPARING : l'annulation reste possible
+ok 19 - shipment en PREPARING : l'annulation reste possible
+  ---
+  duration_ms: 25.2471
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3236.4358

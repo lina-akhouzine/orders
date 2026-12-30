@@ -1,0 +1,63 @@
+NAME                         STATUS   ROLES           AGE   VERSION
+node/desktop-control-plane   Ready    control-plane   10d   v1.36.1
+
+NAME                           STATUS   AGE
+namespace/default              Active   10d
+namespace/kube-node-lease      Active   10d
+namespace/kube-public          Active   10d
+namespace/kube-system          Active   10d
+namespace/local-path-storage   Active   10d
+namespace/orders-lab8          Active   6d21h
+namespace/orders-lab9          Active   81s
+NAMESPACE            NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE
+kube-system          deployment.apps/coredns                  2/2     2            2           10d
+kube-system          deployment.apps/metrics-server           1/1     1            1           6d10h
+local-path-storage   deployment.apps/local-path-provisioner   1/1     1            1           10d
+orders-lab8          deployment.apps/orders-service           2/2     2            2           6d21h
+orders-lab9          deployment.apps/orders-service           3/3     3            3           79s
+
+NAMESPACE     NAME                     TYPE           CLUSTER-IP      EXTERNAL-IP            PORT(S)                  AGE
+default       service/kubernetes       ClusterIP      10.96.0.1       <none>                 443/TCP                  10d
+kube-system   service/kube-dns         ClusterIP      10.96.0.10      <none>                 53/UDP,53/TCP,9153/TCP   10d
+kube-system   service/metrics-server   ClusterIP      10.96.102.169   <none>                 443/TCP                  6d10h
+orders-lab8   service/cockroachdb      ExternalName   <none>          host.docker.internal   <none>                   6d21h
+orders-lab8   service/orders-service   ClusterIP      10.96.26.184    <none>                 8084/TCP                 6d21h
+orders-lab9   service/cockroachdb      ExternalName   <none>          host.docker.internal   <none>                   81s
+orders-lab9   service/orders-service   ClusterIP      10.96.143.3     <none>                 8084/TCP                 81s
+NAMESPACE            NAME                                            READY   STATUS    RESTARTS        AGE
+kube-system          coredns-589f44dc88-dphgw                        1/1     Running   6 (3m32s ago)   10d
+kube-system          coredns-589f44dc88-zbl6f                        1/1     Running   6 (3m32s ago)   10d
+kube-system          etcd-desktop-control-plane                      1/1     Running   0               2m6s
+kube-system          kindnet-pth74                                   1/1     Running   6 (3m32s ago)   10d
+kube-system          kube-apiserver-desktop-control-plane            1/1     Running   0               2m6s
+kube-system          kube-controller-manager-desktop-control-plane   1/1     Running   10 (104s ago)   10d
+kube-system          kube-proxy-7hpd6                                1/1     Running   6 (3m32s ago)   10d
+kube-system          kube-scheduler-desktop-control-plane            1/1     Running   6 (3m32s ago)   10d
+kube-system          metrics-server-6dc9658876-w4r92                 1/1     Running   4 (71s ago)     6d10h
+local-path-storage   local-path-provisioner-855c7b7774-xhbmc         1/1     Running   12 (70s ago)    10d
+orders-lab8          orders-service-5d7894cdb-bldgm                  1/1     Running   41 (60s ago)    6d21h
+orders-lab8          orders-service-5d7894cdb-p6nlt                  1/1     Running   41 (62s ago)    6d21h
+orders-lab9          lab9-client                                     1/1     Running   0               34s
+orders-lab9          orders-service-d58dd4456-2vtrd                  1/1     Running   0               58s
+orders-lab9          orders-service-d58dd4456-cb6x7                  1/1     Running   0               58s
+orders-lab9          orders-service-d58dd4456-fl5jz                  1/1     Running   0               58s
+NAME                    CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+desktop-control-plane   1244m        15%      957Mi           6%
+NAMESPACE            NAME                                            CPU(cores)   MEMORY(bytes)
+kube-system          coredns-589f44dc88-dphgw                        59m          14Mi
+kube-system          coredns-589f44dc88-zbl6f                        33m          13Mi
+kube-system          etcd-desktop-control-plane                      53m          104Mi
+kube-system          kindnet-pth74                                   1m           19Mi
+kube-system          kube-apiserver-desktop-control-plane            107m         208Mi
+kube-system          kube-controller-manager-desktop-control-plane   36m          60Mi
+kube-system          kube-proxy-7hpd6                                1m           20Mi
+kube-system          kube-scheduler-desktop-control-plane            24m          20Mi
+kube-system          metrics-server-6dc9658876-w4r92                 12m          18Mi
+local-path-storage   local-path-provisioner-855c7b7774-xhbmc         0m           7Mi
+orders-lab8          orders-service-5d7894cdb-bldgm                  1m           23Mi
+orders-lab8          orders-service-5d7894cdb-p6nlt                  9m           20Mi
+orders-lab9          lab9-client                                     94m          26Mi
+orders-lab9          orders-service-d58dd4456-2vtrd                  54m          24Mi
+orders-lab9          orders-service-d58dd4456-cb6x7                  144m         29Mi
+orders-lab9          orders-service-d58dd4456-fl5jz                  80m          25Mi
+["--cert-dir=/tmp","--secure-port=10250","--kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname","--kubelet-use-node-status-port","--metric-resolution=15s","--kubelet-insecure-tls"]

@@ -1,0 +1,2 @@
+deployment.apps/orders-service configured (server dry run)
+horizontalpodautoscaler.autoscaling/orders-hpa unchanged (server dry run)

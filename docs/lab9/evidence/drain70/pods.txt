@@ -1,0 +1,16 @@
+2026-12-30T19:58:36.0363478+00:00 NAME                              READY   STATUS    RESTARTS   AGE
+2026-12-30T19:58:36.0696145+00:00 lab9-client                       1/1     Running   0          13m
+2026-12-30T19:58:36.0703255+00:00 orders-service-85575946bf-bhfjj   1/1     Running   0          63s
+2026-12-30T19:58:36.0707350+00:00 orders-service-85575946bf-pwvj5   1/1     Running   0          56s
+2026-12-30T19:58:36.0710605+00:00 orders-service-85575946bf-wkwgf   1/1     Running   0          50s
+2026-12-30T19:59:02.0221337+00:00 orders-service-85575946bf-pwvj5   1/1     Running   0          83s
+2026-12-30T19:59:49.7341337+00:00 orders-service-85575946bf-pwvj5   1/1     Terminating   0          2m10s
+2026-12-30T19:59:49.7349376+00:00 orders-service-85575946bf-bhfjj   1/1     Terminating   0          2m17s
+2026-12-30T19:59:49.8080153+00:00 orders-service-85575946bf-pwvj5   1/1     Terminating   0          2m10s
+2026-12-30T19:59:49.8436822+00:00 orders-service-85575946bf-bhfjj   1/1     Terminating   0          2m17s
+2026-12-30T19:59:58.1954731+00:00 orders-service-85575946bf-bhfjj   0/1     Completed     0          2m26s
+2026-12-30T19:59:58.2768703+00:00 orders-service-85575946bf-pwvj5   0/1     Completed     0          2m19s
+2026-12-30T19:59:58.7325763+00:00 orders-service-85575946bf-pwvj5   0/1     Completed     0          2m19s
+2026-12-30T19:59:58.7448148+00:00 orders-service-85575946bf-pwvj5   0/1     Completed     0          2m19s
+2026-12-30T19:59:58.7668863+00:00 orders-service-85575946bf-bhfjj   0/1     Completed     0          2m26s
+2026-12-30T19:59:58.7767587+00:00 orders-service-85575946bf-bhfjj   0/1     Completed     0          2m26s
