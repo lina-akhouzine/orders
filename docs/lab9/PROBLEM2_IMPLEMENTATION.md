@@ -44,7 +44,7 @@ Get-Content -Raw docs/lab9/load.cjs | kubectl -n orders-lab9 exec -i lab9-client
 
 Sans .env.validation, omettre --compose. Le mode --local conserve la clé privée et les JWT en mémoire et retire le PEM public temporaire après exécution. Les ConfigMaps conservent la partie publique. Relancer le script pour une nouvelle session. Les commandes créées dans la base de test restent disponibles. Le client de charge du problème 1 peut être retiré après la séance avec `kubectl -n orders-lab9 delete pod lab9-client --ignore-not-found`.
 
-Avec les fichiers jwt-public.pem et test-tokens.json reçus d'Authentication à la racine, utiliser `node docs/lab9/verify-p2.cjs` sans --local. Le JSON doit contenir customer, otherCustomer, admin, expired, badSignature et wrongAudience. Renouveler les jetons valides avant leur expiration. Pour les quatre tests du problème 1 seuls, utiliser ensuite `node --test docs/lab9/check.test.cjs`.
+Avec les fichiers jwt-public.pem et test-tokens.json reçus d'Authentication à la racine, utiliser `node docs/lab9/verify-p2.cjs` sans --local. Le JSON doit contenir validCustomer et validAdmin (anciens noms customer et admin également acceptés), expired, badSignature et wrongAudience. Le jeton otherCustomer est facultatif. En son absence, le script crée une commande avec le JWT ADMIN dans la base de test puis vérifie que le CUSTOMER ne peut pas y accéder. Pour tester deux clients, fournir otherCustomer avec un sub distinct. Copier public-jwt.pem à la racine sous le nom jwt-public.pem sans changer son contenu. Renouveler les jetons valides avant leur expiration. Pour les quatre tests du problème 1 seuls, utiliser ensuite `node --test docs/lab9/check.test.cjs`.
 
 Le script ouvre puis ferme le port-forward. Pour une présentation manuelle avec les fichiers de l'équipe, lancer séparément :
 
@@ -57,11 +57,17 @@ Dans un second terminal, ne jamais afficher les en-têtes de requête ni les val
 
 ```powershell
 $t = Get-Content -Raw ./test-tokens.json | ConvertFrom-Json
+$t = @{customer=($t.validCustomer ?? $t.customer); expired=$t.expired; otherCustomer=$t.otherCustomer}
 $url = 'http://127.0.0.1:8084/api/orders'
 $headers = @{Authorization="Bearer $($t.customer)"}
 $data = '{"customer":{"name":"Test","address":"Test","city":"Test"},"items":[{"productId":2,"quantity":1}]}'
 $order = Invoke-RestMethod $url -Method Post -Headers $headers -ContentType application/json -Body $data
-foreach ($token in @($null,$t.expired,$t.otherCustomer,$t.customer)) {
+$other = $t.otherCustomer
+if (!$other) { Write-Warning "Deuxième CUSTOMER absent. Utiliser verify-p2.cjs pour le scénario de remplacement." }
+$cases = @($null,$t.expired)
+if ($other) { $cases += $other }
+$cases += $t.customer
+foreach ($token in $cases) {
   $h = @{}
   if ($token) { $h.Authorization = "Bearer $token" }
   $r = Invoke-WebRequest "$url/$($order.id)" -Headers $h -SkipHttpErrorCheck

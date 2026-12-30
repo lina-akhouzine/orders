@@ -1,0 +1,11 @@
+orders-lab8          orders-service           2/2     2            2           7d1h
+orders-lab9-p2       orders-service           3/3     3            3           92m
+orders-lab9          orders-service           1/3     0            1           3h24m
+msoa-labs-local-auth-service-1 image=msoa-local/auth-service:1.0 variable names=[JWT_SECRET] key mounts=0
+msoa-labs-local-api-gateway-1 image=msoa-local/api-gateway:1.0 variable names=[] key mounts=0
+msoa-labs-auth-service-1 image=mrmohamedassab/msoa-auth-service:1.0 variable names=[JWT_SECRET] key mounts=0
+msoa-labs-api-gateway-1 image=mrmohamedassab/msoa-api-gateway:1.0 variable names=[] key mounts=0
+msoa-local/api-gateway:1.0
+msoa-local/auth-service:1.0
+mrmohamedassab/msoa-auth-service:1.0
+mrmohamedassab/msoa-api-gateway:1.0

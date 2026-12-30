@@ -1,7 +1,8 @@
 $ErrorActionPreference = 'Stop'
 function Invoke-OrdersDemo {
     # The current Compose image requires a signed customer identity.
-    $jwt = (Get-Content -Raw (Join-Path $PSScriptRoot ../test-tokens.json) | ConvertFrom-Json).customer
+    $fixtures = Get-Content -Raw (Join-Path $PSScriptRoot ../test-tokens.json) | ConvertFrom-Json
+    $jwt = if ($fixtures.validCustomer) { $fixtures.validCustomer } else { $fixtures.customer }
     if (!$jwt) { throw 'Missing customer token' }
     $headers = @{Authorization = "Bearer $jwt"}
     $body = @{

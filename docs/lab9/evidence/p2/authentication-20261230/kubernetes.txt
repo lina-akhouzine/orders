@@ -1,0 +1,12 @@
+orders-lab9 ConfigMap matches Downloads copy
+orders-lab9 orders-service-777797c4f5-qsn8b mounted key SHA256 MATCH database /orders_db
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+orders-service   1/1     1            1           3h25m
+orders-lab9-p2 ConfigMap matches Downloads copy
+orders-lab9-p2 orders-service-6bb775cb8f-cwmgc mounted key SHA256 MATCH database /orders_lab8_test
+orders-lab9-p2 orders-service-6bb775cb8f-qxnn7 mounted key SHA256 MATCH database /orders_lab8_test
+orders-lab9-p2 orders-service-6bb775cb8f-t57zj mounted key SHA256 MATCH database /orders_lab8_test
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+orders-service   3/3     3            3           93m
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+orders-hpa   Deployment/orders-service   cpu: 0%/70%   1         6         1          3h11m

@@ -1,0 +1,72 @@
+> order-service@1.0.0 test:lab8
+> node --test scripts/lab8.test.cjs
+
+TAP version 13
+# [CockroachDB] Connection established
+# [CockroachDB] Connection established
+# [id anonymisé] 798 DELIVERED [
+#   { productId: 2, name: 'Wireless Mouse', price: 199, quantity: 1 },
+#   {
+#     productId: 3,
+#     name: 'Mechanical Keyboard',
+#     price: 599,
+#     quantity: 1
+#   }
+# ] [ { last_value: '2', is_called: true, highest: '2' } ]
+# Subtest: migration and sequence (read only)
+ok 1 - migration and sequence (read only)
+  ---
+  duration_ms: 164.5435
+  type: 'test'
+  ...
+# Subtest: total, lookup, isolation, transitions and competing updates
+ok 2 - total, lookup, isolation, transitions and competing updates
+  ---
+  duration_ms: 613.4866
+  type: 'test'
+  ...
+# Subtest: concurrent cancellation releases exactly once
+ok 3 - concurrent cancellation releases exactly once
+  ---
+  duration_ms: 162.1606
+  type: 'test'
+  ...
+# Subtest: insufficient stock
+ok 4 - insufficient stock
+  ---
+  duration_ms: 26.0451
+  type: 'test'
+  ...
+# Subtest: invalid second item rolls back both tables and compensates
+ok 5 - invalid second item rolls back both tables and compensates
+  ---
+  duration_ms: 81.0105
+  type: 'test'
+  ...
+# Subtest: retry
+ok 6 - retry
+  ---
+  duration_ms: 339.0505
+  type: 'test'
+  ...
+# Subtest: exhausted
+ok 7 - exhausted
+  ---
+  duration_ms: 1359.8673
+  type: 'test'
+  ...
+# Subtest: lost commit response
+ok 8 - lost commit response
+  ---
+  duration_ms: 137.9755
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4500.0062

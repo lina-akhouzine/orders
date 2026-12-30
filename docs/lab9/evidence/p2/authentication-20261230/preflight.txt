@@ -1,0 +1,7 @@
+2026-12-30T23:07:28.287Z
+validCustomer CUSTOMER 2026-12-30T23:28:49.000Z
+validAdmin ADMIN 2026-12-30T23:28:49.000Z
+expired TokenExpiredError jwt expired
+badSignature JsonWebTokenError invalid signature
+wrongAudience JsonWebTokenError jwt audience invalid. expected: orders-service
+second customer: false

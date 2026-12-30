@@ -24,8 +24,9 @@ test("every active Orders pod reads the shared migrated order", () => {
     const env = Object.fromEntries(pod.spec.containers[0].env.map(e => [e.name,e.value]));
     assert.equal(env.DB_ENGINE, "cockroachdb");
     assert.equal(new URL(env.DATABASE_URL).pathname, "/orders_db");
-    const admin = process.env.ORDERS_TEST_ADMIN ||
-      JSON.parse(fs.readFileSync(__dirname + "/../../test-tokens.json", "utf8")).admin;
+    const fixtures = process.env.ORDERS_TEST_ADMIN ? {} :
+      JSON.parse(fs.readFileSync(__dirname + "/../../test-tokens.json", "utf8"));
+    const admin = process.env.ORDERS_TEST_ADMIN || fixtures.validAdmin || fixtures.admin;
     assert.ok(admin, "Missing ADMIN token");
     // stdin avoids including credentials in process arguments and kubectl errors.
     const result = execFileSync("kubectl", ["-n","orders-lab9","exec","-i",pod.metadata.name,"--","node","-e",

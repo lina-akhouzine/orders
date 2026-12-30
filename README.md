@@ -9,21 +9,21 @@ Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le mo
 
 ## LAB 9 — Problème 2 · JWT dans Orders
 
-**La partie individuelle Orders est validée localement.** Les 52 tests ont réussi sans échec avec des clés de test temporaires. **L’intégration collective reste en attente.** L’équipe doit encore vérifier le parcours complet depuis le frontend, avec les JWT émis par Authentication et transmis par l’API Gateway.
+**Orders a accepté les JWT RS256 fournis par Authentication** en accès direct sous Kubernetes et Docker Compose. Les 52 tests de non-régression ont réussi. Les tests unitaires gardent leurs clés temporaires. Le contrôle d’isolation utilise une commande de l’ADMIN, faute de deuxième CUSTOMER. Le parcours frontend → Gateway → Orders avec une connexion réelle reste à valider. [Résultats avec les fichiers de l’équipe](docs/lab9/evidence/p2/authentication-20261230/direct.txt).
 
-Seul `GET /health` reste public parmi les routes métier et de supervision. Les routes Orders vérifient les JWT RS256 dans le service. La démonstration locale ci-dessous utilise une clé temporaire et deux namespaces Docker Desktop. Elle nécessite CockroachDB, les bases du LAB 8 et Metrics Server. Avec les fichiers Authentication de l'équipe, retirer `--local`.
+Seul `GET /health` reste public parmi les routes métier et de supervision. Les routes Orders vérifient les JWT RS256 dans le service. La démonstration requiert Docker Desktop, Metrics Server, les deux bases du LAB 8 et, à la racine, `jwt-public.pem` et `test-tokens.json` non versionnés. Demander des jetons frais à Authentication avant la séance. Le script vérifie leur validité avant le déploiement. Avec le fichier privé .env.validation, ajouter `--compose` pour tester aussi Compose. Sans les deux fichiers Authentication, utiliser `--local` pour une simulation avec clés temporaires.
 
 ```powershell
 npm ci
 npm test
 npm run test:lab8
 docker build -t msoa-local/orders-service:lab9 .
-node docs/lab9/verify-p2.cjs --local
+node docs/lab9/verify-p2.cjs
 ```
 
 [Configuration et règles](docs/lab9/PROBLEM2_IMPLEMENTATION.md) · [Résultats et limites](docs/lab9/PROBLEM2_VALIDATION.md) · [Preuves](docs/lab9/evidence/p2)
 
-**Attention** — la décision 9 permet au propriétaire de déclarer sa commande PAID sans preuve de paiement. Cette exception est réservée au laboratoire. Les exemples historiques ci-dessous qui accèdent à une route protégée nécessitent désormais un JWT valide.
+**Attention** — la décision 9 permet au propriétaire de déclarer sa commande PAID sans preuve de paiement. Cette exception est réservée au laboratoire. Orders ne consulte pas de liste de révocation. Un JWT révoqué côté Authentication peut rester accepté localement jusqu’à expiration, tolérance comprise. Les exemples historiques ci-dessous qui accèdent à une route protégée nécessitent désormais un JWT valide.
 
 ## LAB 9 — Problème 1 · Adaptation à la charge
 

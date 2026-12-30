@@ -1,0 +1,24 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 289B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/msoa-local/orders-service:lab9
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 262B 0.0s done
+#3 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 13.19kB 0.1s done
+#4 DONE 0.2s
+
+#5 [stage-0 1/2] FROM docker.io/msoa-local/orders-service:lab9@sha256:51588d8776bdc9d178122b244f247eeb774169efb9dd9ac41f872c6106584225
+#5 resolve docker.io/msoa-local/orders-service:lab9@sha256:51588d8776bdc9d178122b244f247eeb774169efb9dd9ac41f872c6106584225
+#5 resolve docker.io/msoa-local/orders-service:lab9@sha256:51588d8776bdc9d178122b244f247eeb774169efb9dd9ac41f872c6106584225 0.2s done
+#5 DONE 1.0s
+
+#6 [stage-0 2/2] RUN --mount=type=bind,source=.,target=/audit test -f /audit/package.json && test ! -e /audit/jwt-public.pem && test ! -e /audit/test-tokens.json && test ! -e /app/jwt-public.pem && test ! -e /app/test-tokens.json
+#6 DONE 1.5s
