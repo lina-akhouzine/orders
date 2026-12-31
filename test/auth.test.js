@@ -54,13 +54,14 @@ test("body and query cannot override customer identity", async t => {
   assert.deepEqual((await http("GET", base+"?userId=user-1", null, admin)).body, [r.body]);
 });
 
-test("ownership, role and lab payment exception", async t => {
+test("ownership, role and ADMIN-only public status", async t => {
   const http = await client(t);
   const order = (await http("POST", base, newOrder([{productId:2,quantity:1}]), owner)).body;
   const url = base+"/"+order.id;
   for (const [method,path,body,token] of [
     ["GET",url,null,other], ["POST",url+"/cancel",null,other],
     ["PATCH",url+"/status",{status:"PAID"},other],
+    ["PATCH",url+"/status",{status:"PAID"},owner],
     ["PATCH",url+"/status",{status:"SHIPPED"},owner],
   ]) {
     const r = await http(method,path,body,token);
@@ -68,6 +69,6 @@ test("ownership, role and lab payment exception", async t => {
     assert.equal(r.body.error,"forbidden");
   }
   for (const token of [owner,admin]) assert.deepEqual((await http("GET",url,null,token)).body,order);
-  assert.equal((await http("PATCH",url+"/status",{status:"PAID"},owner)).status,200);
+  assert.equal((await http("PATCH",url+"/status",{status:"PAID"},admin)).status,200);
   assert.equal((await http("PATCH",url+"/status",{status:"SHIPPED"},admin)).status,200);
 });

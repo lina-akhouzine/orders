@@ -36,12 +36,8 @@ function createApp({ orderService, frontendOrigin, auth = createJwtAuth() }) {
   }));
 
   app.patch("/api/orders/:id/status", wrap(async (req, res) => {
-    // LAB only (decision 9): owner PAID does not prove payment.
     if (!auth.isAdmin(req)) {
-      await allowedOrder(req);
-      if (req.body?.status !== "PAID") {
-        return auth.forbidden(res, "Only an administrator can change this status.");
-      }
+      return auth.forbidden(res, "Only an administrator can change this status.");
     }
     res.json(await orderService.updateStatus(req.params.id, req.body?.status));
   }));

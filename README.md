@@ -5,7 +5,15 @@
 **Formation** Master Big Data & Data Science\
 **Module** Microservice-Oriented Architecture
 
-Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7, du problème 1 du LAB 8 et des problèmes 1 et 2 du LAB 9. Les autres microservices sont déployés à partir des images de l'équipe.
+Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7, du problème 1 du LAB 8 et des problèmes 1, 2 et 3 du LAB 9. Les autres microservices sont déployés à partir des images de l'équipe.
+
+## LAB 9 — Problème 3 · mTLS
+
+Orders réserve le changement de statut public sur HTTP 8084 aux ADMIN. Sur HTTPS 8444, Payments peut déclarer PAID et Shipping peut déclarer SHIPPED ou DELIVERED. Les deux services peuvent lire une commande. Les JWT délégués restent contrôlés.
+
+**Validation locale avec certificats temporaires** — 53 tests Node, 8 tests CockroachDB et 4 contrôles en environnement P3 réussis. Les trois scénarios TLS ont été exécutés sous Kubernetes. Le contrôle historique P1 de lecture avec Authentication attend un JWT renouvelé. La CA commune et les appels réels des collègues restent à valider.
+
+[Architecture](docs/lab9/PROBLEM3_IMPLEMENTATION.md) · [Démonstration et limites](docs/lab9/PROBLEM3_VALIDATION.md) · [Preuves](docs/lab9/evidence/p3)
 
 ## LAB 9 — Problème 2 · JWT dans Orders
 
@@ -17,13 +25,13 @@ Seul `GET /health` reste public parmi les routes métier et de supervision. Les 
 npm ci
 npm test
 npm run test:lab8
-docker build -t msoa-local/orders-service:lab9 .
+docker build -t msoa-local/orders-service:lab9-p3 .
 node docs/lab9/verify-p2.cjs
 ```
 
 [Configuration et règles](docs/lab9/PROBLEM2_IMPLEMENTATION.md) · [Résultats et limites](docs/lab9/PROBLEM2_VALIDATION.md) · [Preuves](docs/lab9/evidence/p2)
 
-**Attention** — la décision 9 permet au propriétaire de déclarer sa commande PAID sans preuve de paiement. Cette exception est réservée au laboratoire. Orders ne consulte pas de liste de révocation. Un JWT révoqué côté Authentication peut rester accepté localement jusqu’à expiration, tolérance comprise. Les exemples historiques ci-dessous qui accèdent à une route protégée nécessitent désormais un JWT valide.
+**Évolution P2 → P3** — la possibilité pour le propriétaire de déclarer PAID a été supprimée en P3. Les résultats P2 décrivent la version précédente. Orders ne consulte pas de liste de révocation. Un JWT révoqué côté Authentication peut rester accepté localement jusqu’à expiration, tolérance comprise. Les exemples historiques ci-dessous qui accèdent à une route protégée nécessitent désormais un JWT valide.
 
 ## LAB 9 — Problème 1 · Adaptation à la charge
 
@@ -50,7 +58,7 @@ npm run test:lab8
 
 [Rapport](docs/lab8/RAPPORT_PROBLEME_1.md) · [Architecture](docs/lab8/ARCHITECTURE.md) · [Résultats](docs/lab8/RESULTATS_TESTS.md) · [Matrice](docs/lab8/MATRICE_VALIDATION.md)
 
-Les sections historiques ci-dessous décrivent les LAB 6 et 7 au commit bb13a92. Sur cette branche les manifests Orders utilisent le tag local lab9, une clé publique RSA et une base réseau. Pour reproduire la démonstration, utiliser le guide LAB 8.
+Les sections historiques ci-dessous décrivent les LAB 6 et 7 au commit bb13a92. Sur cette branche les manifests Orders utilisent le tag local lab9-p3, une clé publique RSA et une base réseau. Pour reproduire la démonstration, utiliser le guide LAB 8.
 
 ## Architecture
 

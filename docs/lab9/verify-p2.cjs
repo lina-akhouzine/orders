@@ -57,7 +57,8 @@ async function check(port, t, identity) {
   assert.ok((await request("owner",200,path,t.customer)).id === order.id);
   assert.ok((await request("admin",200,path,t.admin)).id === order.id);
   assert.ok((await request("admin list",200,root+"?userId="+encodeURIComponent(order.userId),t.admin)).some(o=>o.id===order.id));
-  await request("owner PAID (lab only)",200,path+"/status",t.customer,"PATCH",{status:"PAID"});
+  await request("owner PAID",403,path+"/status",t.customer,"PATCH",{status:"PAID"});
+  await request("admin PAID",200,path+"/status",t.admin,"PATCH",{status:"PAID"});
   await request("admin SHIPPED",200,path+"/status",t.admin,"PATCH",{status:"SHIPPED"});
 }
 

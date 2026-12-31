@@ -80,13 +80,13 @@ test("annulation refusée si expédiée (commande SHIPPED ou shipment SHIPPED)",
 
   // Cas 1 : statut SHIPPED
   const a = (await http("POST", "/api/orders", newOrder([{ productId: 2, quantity: 1 }]))).body;
-  await http("PATCH", `/api/orders/${a.id}/status`, { status: "PAID" });
+  await http("PATCH", `/api/orders/${a.id}/status`, { status: "PAID" }, admin);
   await http("PATCH", `/api/orders/${a.id}/status`, { status: "SHIPPED" }, admin);
   assert.equal((await http("POST", `/api/orders/${a.id}/cancel`)).status, 409);
 
   // Cas 2 : commande PAID mais le colis est déjà parti
   const b = (await http("POST", "/api/orders", newOrder([{ productId: 2, quantity: 1 }]))).body;
-  await http("PATCH", `/api/orders/${b.id}/status`, { status: "PAID" });
+  await http("PATCH", `/api/orders/${b.id}/status`, { status: "PAID" }, admin);
   shipping._shipments.set(b.id, { status: "SHIPPED" });
   const res = await http("POST", `/api/orders/${b.id}/cancel`);
   assert.equal(res.status, 409);
@@ -98,7 +98,7 @@ test("annulation refusée si expédiée (commande SHIPPED ou shipment SHIPPED)",
 test("shipment en PREPARING : l'annulation reste possible", async () => {
   const { http, shipping, close } = await setup();
   const o = (await http("POST", "/api/orders", newOrder([{ productId: 2, quantity: 1 }]))).body;
-  await http("PATCH", `/api/orders/${o.id}/status`, { status: "PAID" });
+  await http("PATCH", `/api/orders/${o.id}/status`, { status: "PAID" }, admin);
   shipping._shipments.set(o.id, { status: "PREPARING" });
   assert.equal((await http("POST", `/api/orders/${o.id}/cancel`)).body.status, "CANCELLED");
   close();

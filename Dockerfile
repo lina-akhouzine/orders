@@ -15,5 +15,5 @@ COPY proto ./proto
 RUN mkdir -p /app/data && chown node:node /app/data
 USER node
 ENV NODE_ENV=production
-EXPOSE 8084
+EXPOSE 8084 8444
 CMD ["node", "src/server.js"]

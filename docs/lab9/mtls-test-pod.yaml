@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mtls-test
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    fsGroup: 1000
+  containers:
+    - name: curl
+      image: curlimages/curl:8.11.1
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: payments
+          mountPath: /certs/payments
+          readOnly: true
+        - name: shipping
+          mountPath: /certs/shipping
+          readOnly: true
+        - name: catalog
+          mountPath: /certs/catalog
+          readOnly: true
+        - name: rogue
+          mountPath: /certs/rogue
+          readOnly: true
+  volumes:
+    - name: payments
+      secret:
+        secretName: mtls-test-payments
+        defaultMode: 0440
+    - name: shipping
+      secret:
+        secretName: mtls-test-shipping
+        defaultMode: 0440
+    - name: catalog
+      secret:
+        secretName: mtls-test-catalog
+        defaultMode: 0440
+    - name: rogue
+      secret:
+        secretName: mtls-test-rogue
+        defaultMode: 0440

@@ -6,6 +6,11 @@ module.exports = {
   port,
   host: process.env.HOST || "0.0.0.0",
   publicUrl: process.env.PUBLIC_URL || `http://127.0.0.1:${port}`,
+  mtls: {
+    enabled: process.env.MTLS_ENABLED === "true",
+    port: Number(process.env.MTLS_PORT || 8444),
+    certDir: process.env.MTLS_CERT_DIR || "/etc/mtls",
+  },
   dbPath: process.env.DB_PATH || "./data/orders.db",
   dbEngine: process.env.DB_ENGINE || "sqlite",
   databaseUrl: process.env.DATABASE_URL || "",

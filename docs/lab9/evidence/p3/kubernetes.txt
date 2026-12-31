@@ -1,0 +1,107 @@
+2026-12-31T00:42:19.368Z orders-lab9-p3 temporary CA and JWT, orders_lab8_test aba359ab-38c3-463a-8333-81aac136874e
+Waiting for deployment "orders-service" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "orders-service" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "orders-service" rollout to finish: 2 of 3 updated replicas are available...
+deployment "orders-service" successfully rolled out
+NAME                     TYPE           CLUSTER-IP     EXTERNAL-IP            PORT(S)             AGE
+service/cockroachdb      ExternalName   <none>         host.docker.internal   <none>              8s
+service/orders-service   ClusterIP      10.96.125.70   <none>                 8084/TCP,8444/TCP   8s
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/mtls-test                         1/1     Running   0          7s
+pod/orders-service-697558b6c5-2nk5n   1/1     Running   0          7s
+pod/orders-service-697558b6c5-vt4ns   1/1     Running   0          7s
+pod/orders-service-697558b6c5-wsn66   1/1     Running   0          7s
+public POST HTTP 201 curl 0
+fixture d8b6ba91-7f30-4290-b2e5-9567769fbb03 PENDING_PAYMENT 8499
+payments GET HTTP 200 curl 0
+none PAID HTTP 000 curl 56 curl: (56) OpenSSL SSL_read: OpenSSL/3.3.2: error:0A00045C:SSL routines::tlsv13 alert certificate required, errno 0
+command terminated with exit code 56
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+rogue PAID HTTP 000 curl 56 curl: (56) OpenSSL SSL_read: SSL_ERROR_SYSCALL, errno 0
+command terminated with exit code 56
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+catalog PAID HTTP 403 curl 0
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+shipping PAID HTTP 403 curl 0
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+payments SHIPPED HTTP 403 curl 0
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+public PAID HTTP 403 curl 0
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+payments PAID HTTP 401 curl 0
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+payments PAID HTTP 403 curl 0
+shipping GET HTTP 200 curl 0
+unchanged PENDING_PAYMENT -> PENDING_PAYMENT
+payments PAID HTTP 200 curl 0
+payments GET HTTP 200 curl 0
+persisted PAID
+shipping SHIPPED HTTP 200 curl 0
+payments GET HTTP 200 curl 0
+persisted SHIPPED
+shipping DELIVERED HTTP 200 curl 0
+payments GET HTTP 200 curl 0
+persisted DELIVERED
+NAME         REFERENCE                   TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+orders-hpa   Deployment/orders-service   cpu: 7%/70%   1         6         3          30s
+TAP version 13
+# orders-service-697558b6c5-2nk5n cockroachdb DELIVERED 8499 1
+# orders-service-697558b6c5-vt4ns cockroachdb DELIVERED 8499 1
+# orders-service-697558b6c5-wsn66 cockroachdb DELIVERED 8499 1
+# Subtest: HPA CPU and live Deployment
+ok 1 - HPA CPU and live Deployment
+  ---
+  duration_ms: 236.6039
+  type: 'test'
+  ...
+# Subtest: every active Orders pod reads the P3 fixture
+ok 2 - every active Orders pod reads the P3 fixture
+  ---
+  duration_ms: 1351.885
+  type: 'test'
+  ...
+# Subtest: drain70: health responses, bounds and controller decision
+ok 3 - drain70: health responses, bounds and controller decision
+  ---
+  duration_ms: 3.7795
+  type: 'test'
+  ...
+# Subtest: flash540: health responses, bounds and controller decision
+ok 4 - flash540: health responses, bounds and controller decision
+  ---
+  duration_ms: 2.9853
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1697.7189
+[pod/orders-service-697558b6c5-vt4ns/orders-service] Orders internal mTLS listening on 8444
+[pod/orders-service-697558b6c5-wsn66/orders-service] Orders internal mTLS listening on 8444
+[pod/orders-service-697558b6c5-wsn66/orders-service] mTLS handshake refused: ERR_SSL_PEER_DID_NOT_RETURN_A_CERTIFICATE
+[pod/orders-service-697558b6c5-wsn66/orders-service] mTLS handshake refused: ECONNRESET
+[pod/orders-service-697558b6c5-2nk5n/orders-service] Orders internal mTLS listening on 8444
+horizontalpodautoscaler.autoscaling "orders-hpa" deleted from orders-lab9-p3 namespace
+deployment.apps "orders-service" deleted from orders-lab9-p3 namespace
+pod "mtls-test" deleted from orders-lab9-p3 namespace
+service "cockroachdb" deleted from orders-lab9-p3 namespace
+service "orders-service" deleted from orders-lab9-p3 namespace
+secret "mtls-orders-service" deleted from orders-lab9-p3 namespace
+secret "mtls-test-catalog" deleted from orders-lab9-p3 namespace
+secret "mtls-test-payments" deleted from orders-lab9-p3 namespace
+secret "mtls-test-rogue" deleted from orders-lab9-p3 namespace
+secret "mtls-test-shipping" deleted from orders-lab9-p3 namespace
+configmap "jwt-public-key" deleted from orders-lab9-p3 namespace

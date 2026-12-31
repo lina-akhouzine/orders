@@ -18,7 +18,9 @@ function Invoke-OrdersDemo {
     $read = Invoke-RestMethod -Headers $headers "$b/$id"
     if (!$id -or $read.id -ne $id -or $read.status -ne 'PENDING_PAYMENT' -or $read.total -ne 4299) { throw 'GET B' }
     "POST A $a -> $id | GET B $b -> $($read.id) $($read.status) $($read.total)"
-    $paid = Invoke-RestMethod -Headers $headers "$b/$id/status" -Method Patch -ContentType $json -Body '{"status":"PAID"}'
+    $admin = if ($fixtures.validAdmin) { $fixtures.validAdmin } else { $fixtures.admin }
+    if (!$admin) { throw 'ADMIN required' }
+    $paid = Invoke-RestMethod -Headers @{Authorization="Bearer $admin"} "$b/$id/status" -Method Patch -ContentType $json -Body '{"status":"PAID"}'
     $read = Invoke-RestMethod -Headers $headers "$a/$id"
     if ($paid.status -ne 'PAID' -or $read.status -ne 'PAID') { throw 'PATCH B' }
     "PATCH B -> $($paid.status) | GET A -> $($read.id) $($read.status)"

@@ -48,3 +48,8 @@ data/
 
 # Les autres composants sont fournis par leurs images publiées.
 services/
+mtls/certs/
+*.crt
+*.csr
+*.srl
+*.secret.yaml

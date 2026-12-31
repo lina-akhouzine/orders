@@ -10,3 +10,6 @@ spec:
     - name: "http"
       port: 8084
       targetPort: "http"
+    - name: mtls
+      port: 8444
+      targetPort: mtls

@@ -2,7 +2,10 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {execFileSync} = require("node:child_process");
 const fs = require("node:fs");
-const kubectl = (...args) => execFileSync("kubectl", ["-n", "orders-lab9", ...args], {encoding:"utf8"});
+const fixture = process.env.ORDERS_P3_TEST_ID;
+if (fixture) assert.match(fixture,/^[a-f0-9-]{36}$/);
+const ns = fixture ? "orders-lab9-p3" : "orders-lab9";
+const kubectl = (...args) => execFileSync("kubectl", ["-n", ns, ...args], {encoding:"utf8"});
 const get = (...args) => JSON.parse(kubectl("get", ...args, "-o", "json"));
 
 test("HPA CPU and live Deployment", () => {
@@ -17,25 +20,25 @@ test("HPA CPU and live Deployment", () => {
   assert.ok(d.status.readyReplicas >= 1 && d.status.readyReplicas <= 6);
 });
 
-test("every active Orders pod reads the shared migrated order", () => {
+test(fixture ? "every active Orders pod reads the P3 fixture" : "every active Orders pod reads the shared migrated order", () => {
   const pods = get("pods","-l","app.kubernetes.io/name=orders-service").items.filter(p => !p.metadata.deletionTimestamp);
   assert.ok(pods.length);
   for (const pod of pods) {
     const env = Object.fromEntries(pod.spec.containers[0].env.map(e => [e.name,e.value]));
     assert.equal(env.DB_ENGINE, "cockroachdb");
-    assert.equal(new URL(env.DATABASE_URL).pathname, "/orders_db");
+    assert.equal(new URL(env.DATABASE_URL).pathname, fixture ? "/orders_lab8_test" : "/orders_db");
     const fixtures = process.env.ORDERS_TEST_ADMIN ? {} :
       JSON.parse(fs.readFileSync(__dirname + "/../../test-tokens.json", "utf8"));
     const admin = process.env.ORDERS_TEST_ADMIN || fixtures.validAdmin || fixtures.admin;
     assert.ok(admin, "Missing ADMIN token");
     // stdin avoids including credentials in process arguments and kubectl errors.
-    const result = execFileSync("kubectl", ["-n","orders-lab9","exec","-i",pod.metadata.name,"--","node","-e",
+    const result = execFileSync("kubectl", ["-n",ns,"exec","-i",pod.metadata.name,"--","node","-e",
       'const token=require("fs").readFileSync(0,"utf8").trim();' +
-      'fetch("http://127.0.0.1:8084/api/orders/6b08a5db-a010-4499-981f-a6dd278c0bca",{headers:{Authorization:"Bearer "+token}})' +
-      '.then(r=>r.json()).then(o=>console.log(o.status,o.total,o.items?.length))'],
+      'fetch("http://127.0.0.1:8084/api/orders/' + (fixture || "6b08a5db-a010-4499-981f-a6dd278c0bca") + '",{headers:{Authorization:"Bearer "+token}})' +
+      '.then(async r=>{if (!r.ok) return console.log("HTTP",r.status); const o=await r.json(); console.log(o.status,o.total,o.items?.length)})'],
       {encoding:"utf8", input:admin});
     console.log(pod.metadata.name,env.DB_ENGINE,result.trim());
-    assert.equal(result.trim(),"DELIVERED 798 2");
+    assert.equal(result.trim(),fixture ? "DELIVERED 8499 1" : "DELIVERED 798 2");
   }
 });
 

@@ -20,3 +20,10 @@ compose*.yaml
 **/*.key
 **/test-tokens.json
 **/secrets
+mtls/certs
+**/*.crt
+**/*.csr
+**/*.srl
+**/*.p12
+**/*.pfx
+**/*.secret.yaml

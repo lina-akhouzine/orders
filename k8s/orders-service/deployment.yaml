@@ -12,14 +12,24 @@ spec:
       labels:
         app.kubernetes.io/name: "orders-service"
     spec:
+      securityContext:
+        fsGroup: 1000
       containers:
         - name: "orders-service"
-          image: "msoa-local/orders-service:lab9"
+          image: "msoa-local/orders-service:lab9-p3"
           imagePullPolicy: "IfNotPresent"
           ports:
             - name: "http"
               containerPort: 8084
+            - name: mtls
+              containerPort: 8444
           env:
+            - name: MTLS_ENABLED
+              value: "true"
+            - name: MTLS_PORT
+              value: "8444"
+            - name: MTLS_CERT_DIR
+              value: /etc/mtls
             - name: "PORT"
               value: "8084"
             - name: "HOST"
@@ -61,6 +71,9 @@ spec:
             - name: JWT_AUDIENCE
               value: "orders-service"
           volumeMounts:
+            - name: mtls
+              mountPath: /etc/mtls
+              readOnly: true
             - name: jwt-public-key
               mountPath: /etc/jwt
               readOnly: true
@@ -92,6 +105,10 @@ spec:
               cpu: "400m"
               memory: "256Mi"
       volumes:
+        - name: mtls
+          secret:
+            secretName: mtls-orders-service
+            defaultMode: 0440
         - name: jwt-public-key
           configMap:
             name: jwt-public-key

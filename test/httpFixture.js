@@ -31,7 +31,7 @@ async function setup() {
     const text = await r.text();
     return { headers: r.headers, status: r.status, body: text ? JSON.parse(text) : null };
   };
-  return { http, inventory, shipping, close: () => server.close() };
+  return { service, http, inventory, shipping, close: () => server.close() };
 }
 
 const customer = { name: "Demo Customer", address: "123 Main Street", city: "Casablanca" };
