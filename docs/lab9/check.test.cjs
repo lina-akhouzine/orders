@@ -28,7 +28,7 @@ test(fixture ? "every active Orders pod reads the P3 fixture" : "every active Or
     assert.equal(env.DB_ENGINE, "cockroachdb");
     assert.equal(new URL(env.DATABASE_URL).pathname, fixture ? "/orders_lab8_test" : "/orders_db");
     const fixtures = process.env.ORDERS_TEST_ADMIN ? {} :
-      JSON.parse(fs.readFileSync(__dirname + "/../../test-tokens.json", "utf8"));
+      JSON.parse(fs.readFileSync(process.env.ORDERS_TOKEN_FILE || __dirname + "/../../test-tokens.json", "utf8"));
     const admin = process.env.ORDERS_TEST_ADMIN || fixtures.validAdmin || fixtures.admin;
     assert.ok(admin, "Missing ADMIN token");
     // stdin avoids including credentials in process arguments and kubectl errors.

@@ -10,6 +10,6 @@ kubectl set env --local -f k8s/orders-service/deployment.yaml REGISTRY_ENABLED=f
 kubectl -n orders-lab9 rollout status deploy/orders-service --timeout=150s
 kubectl -n orders-lab9 apply -f k8s/orders-service/hpa.yaml
 if (!(kubectl -n orders-lab9 get pod lab9-client --ignore-not-found -o name)) {
-  kubectl -n orders-lab9 run lab9-client --image=msoa-local/orders-service:lab9-p3 --image-pull-policy=IfNotPresent --restart=Never --command -- node -e 'setTimeout(()=>{},3600000)'
+  kubectl -n orders-lab9 run lab9-client --image=msoa-local/orders-service:lab9-team --image-pull-policy=IfNotPresent --restart=Never --command -- node -e 'setTimeout(()=>{},3600000)'
 }
 kubectl -n orders-lab9 wait --for=condition=Ready pod/lab9-client --timeout=90s

@@ -1,5 +1,15 @@
 # LAB 9 · Q9 — Deux interfaces pour Orders
 
+## Mise à jour du 1er janvier 2027
+
+Le mode --team utilise les certificats reçus et le JWT public de l’équipe dans orders-lab9-p3. Le script vérifie les paires de clés et certificats et crée seulement les cinq Secrets utiles. Le mode sans option garde les certificats temporaires pour les tests autonomes. Le déploiement collectif utilise linnakh/orders-sevice:1.0-lab9-p3. Les clients réels restent à connecter.
+
+[Commandes et état actuel](TEAM.md)
+
+---
+
+**Archive de la version initiale** — les règles et résultats suivants décrivent la version antérieure.
+
 Le processus Node exécute deux applications Express indépendantes. Elles partagent le même service métier, le dépôt CockroachDB et la validation JWT. Les règles de transition et les écritures conditionnelles restent dans orderService.
 
 | Canal | Identité et droits |

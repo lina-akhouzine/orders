@@ -1,4 +1,5 @@
 param(
+    [string]$CollectiveRoot = (Split-Path -Parent $PSScriptRoot),
     [string]$Context = 'docker-desktop',
     [string]$Namespace = 'msoa-labs',
     [int]$LocalPort = 18090,
@@ -8,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = $CollectiveRoot
 function Invoke-Kube {
     & kubectl --context $Context -n $Namespace @args
     if ($LASTEXITCODE -ne 0) { throw "kubectl a échoué ($LASTEXITCODE)" }

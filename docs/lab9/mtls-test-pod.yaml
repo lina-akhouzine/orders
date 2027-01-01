@@ -28,17 +28,17 @@ spec:
   volumes:
     - name: payments
       secret:
-        secretName: mtls-test-payments
+        secretName: mtls-payments-service
         defaultMode: 0440
     - name: shipping
       secret:
-        secretName: mtls-test-shipping
+        secretName: mtls-shipping-service
         defaultMode: 0440
     - name: catalog
       secret:
-        secretName: mtls-test-catalog
+        secretName: mtls-catalog-service
         defaultMode: 0440
     - name: rogue
       secret:
-        secretName: mtls-test-rogue
+        secretName: mtls-rogue
         defaultMode: 0440

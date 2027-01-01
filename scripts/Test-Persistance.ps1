@@ -1,7 +1,7 @@
-param([string]$Project = 'msoa-labs', [string]$EnvFile = '.env.labs-test', [switch]$LocalImages)
+param([string]$Project = 'msoa-labs', [string]$EnvFile = '.env.labs-test', [switch]$LocalImages, [string]$ComposeRoot = '.')
 $ErrorActionPreference = 'Stop'
-$compose = @('compose','-p',$Project,'--env-file',$EnvFile,'-f','compose.yaml')
-if ($LocalImages) { $compose += @('-f','compose.dev.yaml') }
+$compose = @('compose','-p',$Project,'--env-file',$EnvFile,'-f',(Join-Path $ComposeRoot 'compose.yaml'))
+if ($LocalImages) { $compose += @('-f',(Join-Path $ComposeRoot 'compose.dev.yaml')) }
 function Invoke-Compose {
     & docker @compose @args
     if ($LASTEXITCODE -ne 0) { throw "docker compose a échoué ($LASTEXITCODE)" }

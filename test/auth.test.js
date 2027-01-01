@@ -72,3 +72,18 @@ test("ownership, role and ADMIN-only public status", async t => {
   assert.equal((await http("PATCH",url+"/status",{status:"PAID"},admin)).status,200);
   assert.equal((await http("PATCH",url+"/status",{status:"SHIPPED"},admin)).status,200);
 });
+
+const { createJwtAuth } = require("../src/jwtAuth");
+const { publicKey } = require("./testKeys");
+for (const seconds of [3600, 172800, 172801]) {
+  test("LAB lifetime " + seconds, () => {
+    const auth = createJwtAuth({publicKey, maxLifetime:172800});
+    const token = sign({iat:now, exp:now+seconds});
+    if (seconds > 172800) assert.throws(() => auth.verify(token), /Invalid claims/);
+    else assert.equal(auth.verify(token).sub,"user-1");
+  });
+}
+test("invalid lifetime configuration fails closed", () => {
+  for (const maxLifetime of [NaN,0,-1,1.5,172801,Infinity])
+    assert.throws(() => createJwtAuth({publicKey,maxLifetime}), /JWT_MAX_LIFETIME_SECONDS/);
+});

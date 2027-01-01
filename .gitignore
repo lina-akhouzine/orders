@@ -1,4 +1,4 @@
-# Dépendances, outils et résultats locaux
+# DÃ©pendances, outils et rÃ©sultats locaux
 node_modules/
 .npm-cache/
 .npm/
@@ -16,7 +16,7 @@ Thumbs.db
 docs/preuves-soutenance*/
 docs/captures/
 
-# Paramètres qui restent sur la machine
+# ParamÃ¨tres qui restent sur la machine
 .env
 .env.*
 !.env.example
@@ -33,7 +33,7 @@ test-tokens.json
 id_rsa
 id_ed25519
 
-# Bases générées et journaux SQLite
+# Bases gÃ©nÃ©rÃ©es et journaux SQLite
 data/
 *.db
 *.db-shm
@@ -46,10 +46,12 @@ data/
 *.sqlite3-wal
 *.sqlite3-shm
 
-# Les autres composants sont fournis par leurs images publiées.
+# Les autres composants sont fournis par leurs images publiÃ©es.
 services/
 mtls/certs/
 *.crt
 *.csr
 *.srl
 *.secret.yaml
+**/*.rar
+**/certs/

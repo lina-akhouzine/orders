@@ -1,5 +1,15 @@
 # LAB 9 · Problème 2 · Question 7 — Résultats
 
+## Mise à jour du 1er janvier 2027
+
+Les trois JWT valides signés par Authentication expirent le 2 janvier 2027 à 22 h 12 UTC. Deux CUSTOMER distincts ont permis de vérifier le refus de lecture et d’annulation croisée. Les 15 contrôles HTTP passent sous Kubernetes et les 15 mêmes sous Compose. ADMIN relit la commande migrée sur trois pods. Les quatre contrôles HPA passent. [Journal](evidence/team/jwt-hpa.txt). Gateway reste à tester.
+
+[Commandes et état actuel](TEAM.md)
+
+---
+
+**Archive de la version initiale** — les règles et résultats suivants décrivent la version antérieure.
+
 ## Intégration des fichiers Authentication du 30 décembre 2026
 
 **Q6 validée pour Orders. Q7 validée en accès direct pour les quatre scénarios, partielle pour le parcours collectif.** Le [contrôle préalable](evidence/p2/authentication-20261230/preflight.txt) à 23:07:28 UTC a accepté validCustomer et validAdmin. Leur expiration déclarée était le 30 décembre 2026 à 23:28:49 UTC. Les autres jetons ont été rejetés pour les motifs attendus. Ces JWT proviennent du jeu de test Authentication, sans connexion interactive au service.

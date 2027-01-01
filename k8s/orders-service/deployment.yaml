@@ -16,7 +16,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: "orders-service"
-          image: "msoa-local/orders-service:lab9-p3"
+          image: "linnakh/orders-sevice:1.0-lab9-p3"
           imagePullPolicy: "IfNotPresent"
           ports:
             - name: "http"
@@ -68,6 +68,8 @@ spec:
               value: "http://orders-service:8084"
             - name: JWT_PUBLIC_KEY_PATH
               value: "/etc/jwt/jwt-public.pem"
+            - name: JWT_MAX_LIFETIME_SECONDS
+              value: "172800"
             - name: JWT_AUDIENCE
               value: "orders-service"
           volumeMounts:

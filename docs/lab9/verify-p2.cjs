@@ -77,17 +77,17 @@ async function main() {
       wrongAudience:tokens.wrongAudience()};
     process.on("exit",()=>fs.unlinkSync(file));
   } else {
-    t = JSON.parse(fs.readFileSync("test-tokens.json","utf8"));
+    t = JSON.parse(fs.readFileSync(process.env.ORDERS_TOKEN_FILE || "test-tokens.json","utf8"));
     t.customer = t.validCustomer ?? t.customer;
     t.admin = t.validAdmin ?? t.admin;
-    delete process.env.ORDERS_PUBLIC_KEY_FILE;
+    // Keep the explicit path to the team public key.
   }
   for (const key of ["customer","admin","expired","badSignature","wrongAudience"]) {
     assert.ok(typeof t[key] === "string" && t[key], "Missing test token: "+key);
   }
   console.log(local ? "Local ephemeral issuer" : "Authentication fixtures");
   const publicKey = fs.readFileSync(process.env.ORDERS_PUBLIC_KEY_FILE || "jwt-public.pem","utf8");
-  const auth = require("../../src/jwtAuth").createJwtAuth({publicKey});
+  const auth = require("../../src/jwtAuth").createJwtAuth({publicKey,maxLifetime:172800});
   const identity = {};
   for (const key of ["customer","admin",...(t.otherCustomer ? ["otherCustomer"] : [])]) {
     try {
@@ -112,11 +112,14 @@ async function main() {
   } finally { pf.kill(); }
 
   if (process.argv.includes("--compose")) {
-    const id = execFileSync("docker",["compose","--env-file",".env.validation","-p","orders-p2",
+    const id = execFileSync("docker",["compose","-p","orders-p2",
       "-f","compose.yaml","-f","compose.dev.yaml","-f","compose.lab8.yaml","run","--rm","--no-deps","-d",
       "-p","127.0.0.1:18094:8084","orders-service"],{encoding:"utf8"}).trim();
     assert.match(id,/^[a-f0-9]{64}$/);
     try {
+      const target = execFileSync("docker",["exec",id,"node","-e",
+        "console.log(new URL(process.env.DATABASE_URL).pathname)"],{encoding:"utf8"}).trim();
+      assert.equal(target,"/orders_lab8_test");
       await delay(3000);
       console.log("Compose isolated 18094");
       await check(18094,t,identity);

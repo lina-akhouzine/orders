@@ -1,5 +1,15 @@
 # LAB 9 · Problème 2 · Question 6 — Orders
 
+## Mise à jour du 1er janvier 2027
+
+JWT_MAX_LIFETIME_SECONDS vaut 3600 par défaut. Dans Compose et Kubernetes, la valeur 172800 autorise 48 h. Avec iat, exp − iat ne peut dépasser cette limite. Sans iat, la borne porte sur le temps restant, avec une tolérance de 30 s. Les paramètres invalides ou supérieurs à 172800 empêchent le démarrage. La vérification RS256 et les contrôles des claims restent actifs. Depuis P3, seul ADMIN peut demander PAID sur le port public.
+
+[Commandes et état actuel](TEAM.md)
+
+---
+
+**Archive de la version initiale** — les règles et résultats suivants décrivent la version antérieure.
+
 ## Mise en œuvre
 
 [Le middleware](../../src/jwtAuth.js) charge la clé publique RSA (au moins 2048 bits) au démarrage. La clé privée de l'équipe reste chez Authentication. Une clé absente ou invalide empêche le démarrage. Le service valide chaque requête sans appel à Authentication. Le middleware est monté avant le décodage JSON des routes Orders. Les prérequêtes CORS restent gérées par Express et ne renvoient aucune donnée métier.

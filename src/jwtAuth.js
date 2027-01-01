@@ -2,8 +2,12 @@ const fs = require("node:fs");
 const { createPublicKey } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 
-function createJwtAuth({ publicKey, audience = process.env.JWT_AUDIENCE || "orders-service" } = {}) {
+function createJwtAuth({ publicKey, audience = process.env.JWT_AUDIENCE || "orders-service",
+  maxLifetime = Number(process.env.JWT_MAX_LIFETIME_SECONDS ?? 3600) } = {}) {
   if (audience !== "orders-service") throw new Error("Invalid Orders audience");
+  if (!Number.isSafeInteger(maxLifetime) || maxLifetime < 1 || maxLifetime > 172800) {
+    throw new Error("Invalid JWT_MAX_LIFETIME_SECONDS");
+  }
   const pem = publicKey ?? fs.readFileSync(process.env.JWT_PUBLIC_KEY_PATH || "/etc/jwt/jwt-public.pem", "utf8");
   if (!/^-----BEGIN (?:RSA )?PUBLIC KEY-----/.test(pem)) throw new Error("Expected RSA public key");
   const key = createPublicKey(pem);
@@ -19,9 +23,9 @@ function createJwtAuth({ publicKey, audience = process.env.JWT_AUDIENCE || "orde
     // iat is optional in the team contract. Bound remaining lifetime in its absence.
     if (typeof p.sub !== "string" || !p.sub || p.sub !== p.sub.trim() ||
         !["ADMIN", "CUSTOMER"].includes(p.role) ||
-        !Number.isFinite(p.exp) || p.exp > now + 3630 ||
+        !Number.isFinite(p.exp) || p.exp > now + maxLifetime + 30 ||
         (p.iat !== undefined && (!Number.isFinite(p.iat) || p.iat > now + 30 ||
-          p.exp <= p.iat || p.exp - p.iat > 3600)) ||
+          p.exp <= p.iat || p.exp - p.iat > maxLifetime)) ||
         (p.nbf !== undefined && (!Number.isFinite(p.nbf) || p.nbf >= p.exp))) {
       throw new jwt.JsonWebTokenError("Invalid claims");
     }

@@ -1,5 +1,15 @@
 # LAB 9 · Q10 — Validation locale sous Kubernetes
 
+## Mise à jour du 1er janvier 2027
+
+Le scénario --team a réussi avec les certificats de Mohamed. Payments reçoit 200. Sans certificat, curl 56 signale certificate required. Avec le faux Payments, curl 56 signale une connexion réinitialisée. Aucun HTTP dans les deux cas. Catalog et les transitions interdites reçoivent 403. Les huit refus préservent PENDING_PAYMENT. Le parcours PAID → SHIPPED → DELIVERED passe, suivi de quatre contrôles en mode P3. [Journal](evidence/team/mtls.txt). Les clients sont simulés par curl.
+
+[Commandes et état actuel](TEAM.md)
+
+---
+
+**Archive de la version initiale** — les règles et résultats suivants décrivent la version antérieure.
+
 Le 31 décembre 2026 UTC, Docker Desktop a exécuté trois pods Orders et un client curl dans orders-lab9-p3. Ce namespace séparé préserve P1 et P2. Seuls les certificats et JWT temporaires du test sont utilisés. Les clients sortants sont simulés. La base orders_lab8_test contient la commande créée par HTTP 201. Aucun changement sur la commande migrée dans orders_db.
 
 | Scénario | Résultat observé | Interprétation |

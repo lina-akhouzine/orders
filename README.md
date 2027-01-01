@@ -7,31 +7,21 @@
 
 Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7, du problème 1 du LAB 8 et des problèmes 1, 2 et 3 du LAB 9. Les autres microservices sont déployés à partir des images de l'équipe.
 
-## LAB 9 — Problème 3 · mTLS
+## LAB 9 — Orders avec les identités de l’équipe
 
-Orders réserve le changement de statut public sur HTTP 8084 aux ADMIN. Sur HTTPS 8444, Payments peut déclarer PAID et Shipping peut déclarer SHIPPED ou DELIVERED. Les deux services peuvent lire une commande. Les JWT délégués restent contrôlés.
+[Image publique Docker Hub](https://hub.docker.com/r/linnakh/orders-sevice/tags?name=1.0-lab9-p3) · [Démonstration PowerShell](docs/lab9/TEAM.md) · [Preuves](docs/lab9/evidence/team)
 
-**Validation locale avec certificats temporaires** — 53 tests Node, 8 tests CockroachDB et 4 contrôles en environnement P3 réussis. Les trois scénarios TLS ont été exécutés sous Kubernetes. Le contrôle historique P1 de lecture avec Authentication attend un JWT renouvelé. La CA commune et les appels réels des collègues restent à valider.
+~~~powershell
+docker pull linnakh/orders-sevice:1.0-lab9-p3
+~~~
 
-[Architecture](docs/lab9/PROBLEM3_IMPLEMENTATION.md) · [Démonstration et limites](docs/lab9/PROBLEM3_VALIDATION.md) · [Preuves](docs/lab9/evidence/p3)
+**P2 — JWT sur HTTP 8084.** Le laboratoire accepte désormais les JWT RS256 de 48 h. Les deux CUSTOMER signés par Authentication sont isolés. Seul ADMIN peut modifier le statut par l’API publique. Le propriétaire ne peut plus déclarer PAID. La révocation avant expiration reste à traiter. [Implémentation](docs/lab9/PROBLEM2_IMPLEMENTATION.md) · [Validation](docs/lab9/PROBLEM2_VALIDATION.md)
 
-## LAB 9 — Problème 2 · JWT dans Orders
+**P3 — HTTPS interne 8444.** Payments peut déclarer PAID, Shipping peut déclarer SHIPPED et DELIVERED. Le vrai serveur Orders a été testé sous Kubernetes avec curl, les certificats fournis et les JWT de l’équipe. Les appels des applications réelles et le parcours Gateway restent à exécuter. [Implémentation](docs/lab9/PROBLEM3_IMPLEMENTATION.md) · [Validation](docs/lab9/PROBLEM3_VALIDATION.md)
 
-**Orders a accepté les JWT RS256 fournis par Authentication** en accès direct sous Kubernetes et Docker Compose. Les 52 tests de non-régression ont réussi. Les tests unitaires gardent leurs clés temporaires. Le contrôle d’isolation utilise une commande de l’ADMIN, faute de deuxième CUSTOMER. Le parcours frontend → Gateway → Orders avec une connexion réelle reste à valider. [Résultats avec les fichiers de l’équipe](docs/lab9/evidence/p2/authentication-20261230/direct.txt).
+**Résultats du 1er janvier 2027 UTC** — 57 tests Node, 8 tests CockroachDB, 4 contrôles HPA historiques et 30 contrôles HTTP directs réussis. Les huit refus du scénario mTLS ont laissé la commande intacte.
 
-Seul `GET /health` reste public parmi les routes métier et de supervision. Les routes Orders vérifient les JWT RS256 dans le service. La démonstration requiert Docker Desktop, Metrics Server, les deux bases du LAB 8 et, à la racine, `jwt-public.pem` et `test-tokens.json` non versionnés. Demander des jetons frais à Authentication avant la séance. Le script vérifie leur validité avant le déploiement. Avec le fichier privé .env.validation, ajouter `--compose` pour tester aussi Compose. Sans les deux fichiers Authentication, utiliser `--local` pour une simulation avec clés temporaires.
-
-```powershell
-npm ci
-npm test
-npm run test:lab8
-docker build -t msoa-local/orders-service:lab9-p3 .
-node docs/lab9/verify-p2.cjs
-```
-
-[Configuration et règles](docs/lab9/PROBLEM2_IMPLEMENTATION.md) · [Résultats et limites](docs/lab9/PROBLEM2_VALIDATION.md) · [Preuves](docs/lab9/evidence/p2)
-
-**Évolution P2 → P3** — la possibilité pour le propriétaire de déclarer PAID a été supprimée en P3. Les résultats P2 décrivent la version précédente. Orders ne consulte pas de liste de révocation. Un JWT révoqué côté Authentication peut rester accepté localement jusqu’à expiration, tolérance comprise. Les exemples historiques ci-dessous qui accèdent à une route protégée nécessitent désormais un JWT valide.
+Le dépôt déploie Orders uniquement. Le dépôt collectif fournit les autres services. Les anciennes procédures LAB 6 et 7 ci-dessous correspondent à la version historique 201ba76 et nécessitent les manifestes de cette époque.
 
 ## LAB 9 — Problème 1 · Adaptation à la charge
 
@@ -58,7 +48,7 @@ npm run test:lab8
 
 [Rapport](docs/lab8/RAPPORT_PROBLEME_1.md) · [Architecture](docs/lab8/ARCHITECTURE.md) · [Résultats](docs/lab8/RESULTATS_TESTS.md) · [Matrice](docs/lab8/MATRICE_VALIDATION.md)
 
-Les sections historiques ci-dessous décrivent les LAB 6 et 7 au commit bb13a92. Sur cette branche les manifests Orders utilisent le tag local lab9-p3, une clé publique RSA et une base réseau. Pour reproduire la démonstration, utiliser le guide LAB 8.
+Les sections historiques ci-dessous décrivent les LAB 6 et 7 au commit bb13a92. Sur cette branche les manifests Orders utilisent le tag Docker Hub 1.0-lab9-p3, une clé publique RSA et une base réseau. Pour reproduire la démonstration, utiliser le guide LAB 8.
 
 ## Architecture
 

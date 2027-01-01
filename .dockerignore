@@ -27,3 +27,5 @@ mtls/certs
 **/*.p12
 **/*.pfx
 **/*.secret.yaml
+**/*.rar
+**/certs/

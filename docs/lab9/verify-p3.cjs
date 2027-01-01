@@ -1,7 +1,8 @@
 const { spawnSync } = require("node:child_process");
 const assert = require("node:assert/strict");
-const { publicKey, tokens } = require("../../test/testKeys");
-const pki = require("../../test/mtlsCerts").testPki();
+const team = process.argv.includes("--team");
+const { publicKey, tokens, pki } = team ? require("./team-fixtures.cjs")() :
+  {...require("../../test/testKeys"), pki:require("../../test/mtlsCerts").testPki()};
 const ns = "orders-lab9-p3";
 const label = require("node:crypto").randomUUID();
 const run = (args,input) => spawnSync("kubectl",["--context=docker-desktop","-n",ns,...args],
@@ -19,7 +20,7 @@ function deploy() {
   create({apiVersion:"v1",kind:"ConfigMap",metadata:{name:"jwt-public-key"},data:{"jwt-public.pem":publicKey}});
   for (const name of ["orders","payments","shipping","catalog","rogue"]) {
     const {key,cert} = pki[name];
-    create({apiVersion:"v1",kind:"Secret",metadata:{name:name === "orders" ? "mtls-orders-service" : "mtls-test-"+name},
+    create({apiVersion:"v1",kind:"Secret",metadata:{name:name === "rogue" ? "mtls-rogue" : "mtls-"+name+"-service"},
       stringData:{"tls.key":key,"tls.crt":cert,"ca.crt":pki.ca}});
   }
   const base = "k8s/orders-service/";
@@ -27,9 +28,11 @@ function deploy() {
   load(base+"database.yaml");
   load(base+"service.yaml");
   load("docs/lab9/mtls-test-pod.yaml");
-  create(JSON.parse(k(["set","env","--local","-f",base+"deployment.yaml",
+  const manifest = JSON.parse(k(["set","env","--local","-f",base+"deployment.yaml",
     "REGISTRY_ENABLED=false","CATALOG_MODE=stub","INVENTORY_MODE=stub","SHIPPING_MODE=stub",
-    "DATABASE_URL=postgresql://root@cockroachdb:26257/orders_lab8_test?sslmode=disable","-o","json"])));
+    "DATABASE_URL=postgresql://root@cockroachdb:26257/orders_lab8_test?sslmode=disable","-o","json"]));
+  manifest.spec.template.spec.containers[0].image = "msoa-local/orders-service:lab9-team";
+  create(manifest);
   console.log(k(["rollout","status","deploy/orders-service","--timeout=150s"]));
   load(base+"hpa.yaml");
   k(["wait","--for=condition=Ready","pod/mtls-test","--timeout=90s"]);
@@ -91,7 +94,7 @@ function validate() {
   assert.equal(checks.status,0);
 }
 assert.equal(spawnSync("kubectl",["config","current-context"],{encoding:"utf8"}).stdout.trim(),"docker-desktop");
-console.log(new Date().toISOString(),ns,"temporary CA and JWT, orders_lab8_test",label);
+console.log(new Date().toISOString(),ns,team ? "team credentials, orders_lab8_test" : "temporary CA and JWT, orders_lab8_test",label);
 if (!k(["get","namespace",ns,"--ignore-not-found","-o","name"])) k(["create","namespace",ns]);
 const kinds = "hpa,deploy,pod,service,secret,configmap";
 assert.equal(k(["get",kinds,"-o","name"]).split("\n").filter(s => s && s !== "configmap/kube-root-ca.crt").length,0);
