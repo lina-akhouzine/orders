@@ -45,7 +45,8 @@ function validateCreate(body) {
   };
 }
 
-function createOrderService({ repo, catalog, inventory, shipping }) {
+function createOrderService({ repo, catalog, inventory, shipping, store }) {
+  const saga = store && require("./orderSaga").createOrderSaga({store,repo,inventory});
   return {
     async list(userId) {
       if (!isText(userId)) throw new HttpError(400, "Le paramètre userId est obligatoire.");
@@ -58,22 +59,28 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
       return order;
     },
 
-    async create(body) {
+    async create(body, key) {
       const { userId, customer, lines } = validateCreate(body);
 
-      // 1. Prix et noms viennent du Catalog, JAMAIS du frontend
-      const items = [];
-      for (const line of lines) {
-        const product = await catalog.getProduct(line.productId);
-        if (!product) throw new HttpError(404, `Unknown product: ${line.productId}`);
-        items.push({
-          productId: line.productId,
-          name: product.name,
-          price: product.price,
-          quantity: line.quantity,
-        });
-      }
-      const total = Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * 100) / 100;
+      const price = async () => {
+        // 1. Prix et noms viennent du Catalog, JAMAIS du frontend
+        const items = [];
+        for (const line of lines) {
+          const product = await catalog.getProduct(line.productId);
+          if (!product) throw new HttpError(404, `Unknown product: ${line.productId}`);
+          items.push({
+            productId: line.productId,
+            name: product.name,
+            price: product.price,
+            quantity: line.quantity,
+          });
+        }
+        const total = Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * 100) / 100;
+
+        return {userId,customer,items,total,status:"PENDING_PAYMENT",createdAt:new Date().toISOString()};
+      };
+      if (saga) return saga.create({userId,customer,lines}, key, price);
+      const { items, total } = await price();
 
       // 2. Réservation atomique du stock (409 si insuffisant => rien n'est créé)
       const toReserve = items.map(({ productId, quantity }) => ({ productId, quantity }));
@@ -92,7 +99,7 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
         });
       } catch (err) {
         if (err.commitUnknown) throw err;
-        await inventory.release(toReserve).catch(() => {});
+        await inventory.release(toReserve).catch(() => console.error("Inventory compensation failed; reconciliation required"));
         throw err;
       }
     },
@@ -128,6 +135,7 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
         throw new HttpError(409, "Cannot cancel an order that has already been shipped.");
       }
 
+      if (saga) return saga.cancel(order);
       // On verrouille l'état AVANT de libérer le stock (évite une double libération)
       if (!await repo.setStatusIf(id, order.status, "CANCELLED")) {
         throw new HttpError(409, "This order cannot be cancelled.");
@@ -140,6 +148,7 @@ function createOrderService({ repo, catalog, inventory, shipping }) {
         throw err;
       }
 
+      await repo.confirmRelease?.(id);
       return repo.findById(id);
     },
   };

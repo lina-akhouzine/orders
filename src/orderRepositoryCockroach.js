@@ -37,7 +37,8 @@ async function withTransaction(pool, operation) {
   }
 }
 
-function createCockroachOrderRepository(pool) {
+function createCockroachOrderRepository(pool, events = false) {
+  const {enqueue,settle} = require("./outbox");
 
   async function toApi(row, db = pool) {
     const result = await db.query(
@@ -86,7 +87,7 @@ function createCockroachOrderRepository(pool) {
 
   return {
 
-    async create(order) {
+    async create(order, onCreated) {
       return withTransaction(pool, async (client) => {
 
         await client.query(
@@ -125,6 +126,8 @@ function createCockroachOrderRepository(pool) {
           );
         }
 
+        if (events) await enqueue(client,order);
+        if (onCreated) await onCreated(client);
         return findById(order.id, client);
       });
     },
@@ -150,6 +153,10 @@ function createCockroachOrderRepository(pool) {
       });
     },
 
+    async confirmRelease(id) {
+      if (events) await withTransaction(pool,db=>settle(db,id,true));
+    },
+
     async setStatus(id, status) {
       return withTransaction(pool, async (client) => {
         await client.query(
@@ -157,11 +164,13 @@ function createCockroachOrderRepository(pool) {
           [status, id]
         );
 
-        return findById(id, client);
+        const updated = await findById(id, client);
+        if (events && updated) await enqueue(client,updated);
+        return updated;
       });
     },
 
-    async setStatusIf(id, expected, next) {
+    async setStatusIf(id, expected, next, onChanged) {
       return withTransaction(pool, async (client) => {
         const result = await client.query(
           `UPDATE orders
@@ -170,6 +179,11 @@ function createCockroachOrderRepository(pool) {
           [next, id, expected]
         );
 
+        if (events && result.rowCount) {
+          if (expected === "CANCELLED") await settle(client,id,false);
+          else await enqueue(client,await findById(id,client));
+        }
+        if (result.rowCount && onChanged) await onChanged(client);
         return result.rowCount === 1;
       });
     },
@@ -177,5 +191,6 @@ function createCockroachOrderRepository(pool) {
 }
 
 module.exports = {
+  withTransaction,
   createCockroachOrderRepository,
 };

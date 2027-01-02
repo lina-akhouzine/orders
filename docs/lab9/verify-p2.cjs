@@ -100,6 +100,8 @@ async function main() {
   }
   assert.ok(new Set(Object.values(identity).map(p=>p.sub)).size === Object.keys(identity).length,
     "Test identities must have distinct subjects");
+  const composeOnly = process.argv.includes("--compose-only");
+  if (!composeOnly) {
   setup("setup-p2");
   setup("setup");
   const pf = spawn("kubectl",["port-forward","-n","orders-lab9-p2","svc/orders-service","8084:8084"],
@@ -111,9 +113,10 @@ async function main() {
     await check(8084,t,identity);
   } finally { pf.kill(); }
 
-  if (process.argv.includes("--compose")) {
+  }
+  if (composeOnly || process.argv.includes("--compose")) {
     const id = execFileSync("docker",["compose","-p","orders-p2",
-      "-f","compose.yaml","-f","compose.dev.yaml","-f","compose.lab8.yaml","run","--rm","--no-deps","-d",
+      "-f","compose.yaml",...(composeOnly ? [] : ["-f","compose.dev.yaml"]),"-f","compose.lab8.yaml","run","--rm","--no-deps","-d",
       "-p","127.0.0.1:18094:8084","orders-service"],{encoding:"utf8"}).trim();
     assert.match(id,/^[a-f0-9]{64}$/);
     try {
@@ -125,6 +128,7 @@ async function main() {
       await check(18094,t,identity);
     } finally {run("docker",["stop",id],{stdio:"ignore"});}
   }
+  if (composeOnly) return;
   // Allow Metrics Server to collect CPU data after the rollout.
   for (let i = 0; i < 18; i++) {
     const hpa = JSON.parse(execFileSync("kubectl",["-n","orders-lab9","get","hpa","orders-hpa","-o","json"]));

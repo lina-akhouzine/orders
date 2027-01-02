@@ -30,8 +30,18 @@ async function start() {
 
     const inventory = createInventoryClient({ ...config.inventory, timeoutMs: t, registryClient });
 
+    const events = process.env.ORDERS_KAFKA_ENABLED === "true";
+    if (events && !remote) throw Error("Kafka requires CockroachDB");
+    if (events) await db.query("SELECT event_id FROM outbox_events LIMIT 0");
+    const kafka = events && require("./kafkaPublisher");
+    const client = events && kafka.publisher(process.env.KAFKA_BROKERS,process.env.ORDERS_KAFKA_TOPIC);
+    let stopPublisher;
+    const enabled = process.env.ORDERS_SAGA_ENABLED === "true";
+    if (enabled && !remote) throw new Error("Saga requires CockroachDB");
+    if (enabled) await db.query("SELECT operation_id FROM order_sagas LIMIT 0");
     const orderService = createOrderService({
-      repo: remote ? createCockroachOrderRepository(db) : createOrderRepository(db),
+      store: enabled ? require("./sagaRepository").sagaRepository(db,events) : undefined,
+      repo: remote ? createCockroachOrderRepository(db,events) : createOrderRepository(db),
       catalog: createCatalogClient({ ...config.catalog, timeoutMs: t, registryClient }),
       inventory,
       shipping: createShippingClient({ ...config.shipping, timeoutMs: t, registryClient }),
@@ -60,6 +70,7 @@ async function start() {
         console.log(
           `catalog=${config.catalog.mode} inventory=${config.inventory.mode} shipping=${config.shipping.mode}`
         );
+        if (events) stopPublisher = kafka.start(db,client);
         registryClient.registerSelf();
     }
 
@@ -70,6 +81,7 @@ async function start() {
       registryClient.stop();
       Promise.all(servers.map(listener => new Promise(resolve => listener.close(resolve)))).then(async () => {
         inventory.close?.();
+        await stopPublisher?.();
         await closeDb();
       });
     };

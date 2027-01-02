@@ -5,7 +5,112 @@
 **Formation** Master Big Data & Data Science\
 **Module** Microservice-Oriented Architecture
 
-Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7, du problème 1 du LAB 8 et des problèmes 1, 2 et 3 du LAB 9. Les autres microservices sont déployés à partir des images de l'équipe.
+Orders gère le cycle de vie d'une commande e-commerce. Le service calcule le montant à partir du catalogue, réserve le stock, enregistre la commande dans CockroachDB (SQLite pour les anciens usages) et suit les transitions de paiement et de livraison. Une annulation autorisée restitue les articles à Inventory. Ce dépôt réunit le code Orders, les contrats gRPC, les tests et les livrables des LAB 6 et 7, des travaux du LAB 8 et des problèmes 1, 2 et 3 du LAB 9. Les autres microservices sont déployés à partir des images de l'équipe.
+
+## Livraison LAB 8 et LAB 9
+
+[Image Docker Hub](https://hub.docker.com/r/linnakh/orders-sevice/tags?name=1.0-lab8-lab9) · [Rapport de validation](docs/lab8/FINAL_VALIDATION.md) · [Preuves Kafka](docs/lab8/preuves/kafka-q13.txt)
+
+**125 contrôles réussis** le 2 janvier 2027 UTC. Les questions 11 et 14 restent ouvertes au niveau collectif. Saga et Kafka sont désactivés par défaut. Les exemples historiques plus bas et les manifestes de base conservent leurs versions antérieures.
+
+| LAB | Fonctionnalités |
+|---|---|
+| 6 | Image Node.js, exécution Docker Compose et dépendances simulées pour les essais isolés |
+| 7 | Deployment, Service ClusterIP et probes Kubernetes. L’équipe gère les autres microservices. |
+| 8 | CockroachDB partagé, transactions SQL, orchestration de commande, compensation et publication Kafka par Outbox |
+| 9 | HPA 1–6 pods, CPU cible 70 %, JWT RS256 et HTTPS mTLS |
+
+~~~mermaid
+flowchart LR
+  G[Client ou Gateway] -->|HTTP 8084 JWT| O[Orders]
+  P[Payments et Shipping] -->|HTTPS 8444 mTLS| O
+  O -->|REST| C[Catalog et Shipping]
+  O -->|gRPC| I[Inventory]
+  O --> D[(CockroachDB commandes, Saga et Outbox)]
+  D --> W[Worker Orders]
+  W --> K[Kafka]
+~~~
+
+### Configuration de l’application
+
+| Variables | Utilisation |
+|---|---|
+| PORT, HOST | 8084, 0.0.0.0 dans le conteneur |
+| DB_ENGINE, DATABASE_URL | cockroachdb et URL de la base Orders. Compose prend ORDERS_DATABASE_URL en entrée. |
+| JWT_PUBLIC_KEY_PATH, JWT_AUDIENCE | /etc/jwt/jwt-public.pem, orders-service. Compose monte ORDERS_PUBLIC_KEY_FILE. |
+| JWT_MAX_LIFETIME_SECONDS | 3600 par défaut dans le code, 172800 (48 h) dans le laboratoire. Signature RS256, issuer auth-service, exp et rôle contrôlés. |
+| MTLS_ENABLED, MTLS_PORT, MTLS_CERT_DIR | true, 8444, /etc/mtls dans Kubernetes. Monter tls.crt, tls.key et ca.crt en lecture seule. |
+| CATALOG_MODE, INVENTORY_MODE, SHIPPING_MODE, REGISTRY_ENABLED | rest, grpc, rest et true en collectif. Pour les essais isolés, stub pour les trois clients et false pour le registre. |
+| ORDERS_SAGA_ENABLED | true active la progression persistante. Désactivée par défaut. |
+| ORDERS_KAFKA_ENABLED, KAFKA_BROKERS, ORDERS_KAFKA_TOPIC | true active capture et publication. Fournir les brokers séparés par des virgules et le topic, orders-events par défaut. |
+
+Le propriétaire peut consulter et annuler selon les règles métier. Le PATCH public de statut est réservé à ADMIN. Sur le canal interne, Payments peut déclarer PAID et Shipping SHIPPED ou DELIVERED. Un JWT délégué impose aussi la vérification du propriétaire ou du rôle ADMIN. Les clés et jetons doivent rester hors Git et hors image.
+
+### Préparer une base de laboratoire
+
+Exemple PowerShell depuis la racine avec un conteneur CockroachDB local déjà actif. Utiliser le mode insecure uniquement sur le réseau de test isolé. Les scripts ajoutent les tables si elles manquent. Une base existante déjà migrée ne nécessite aucun nouvel import SQLite. Vérifier le schéma avant activation.
+
+~~~powershell
+docker pull linnakh/orders-sevice:1.0-lab8-lab9
+docker exec cockroachdb cockroach sql --insecure -e "CREATE DATABASE IF NOT EXISTS orders_lab8_test"
+foreach ($file in 'scripts/lab8.sql','scripts/lab8-saga.sql','scripts/lab8-outbox.sql') {
+  Get-Content -Raw $file | docker exec -i cockroachdb cockroach sql --insecure -d orders_lab8_test
+  if ($LASTEXITCODE) { throw "Migration interrompue pour $file" }
+}
+~~~
+
+### Docker Compose
+
+Placer la clé publique locale à la racine. L’overlay LAB 8 utilise orders_lab8_test et les stubs. Le mode HTTP seul est prévu pour ces essais.
+
+~~~powershell
+$env:ORDERS_IMAGE='linnakh/orders-sevice:1.0-lab8-lab9'
+$env:ORDERS_PUBLIC_KEY_FILE='./jwt-public.pem'
+docker compose -p orders-validation -f compose.yaml -f compose.lab8.yaml up -d orders-service
+docker compose -p orders-validation -f compose.yaml -f compose.lab8.yaml port orders-service 8084
+~~~
+
+Pour activer les deux options dans un environnement dédié, ajouter ce fichier local compose.validation.yaml en dernier avec -f. Préparer un broker joignable depuis le conteneur et un topic isolé. Ne pas envoyer les données de test au topic collectif.
+
+~~~yaml
+services:
+  orders-service:
+    environment:
+      ORDERS_SAGA_ENABLED: "true"
+      ORDERS_KAFKA_ENABLED: "true"
+      KAFKA_BROKERS: "${KAFKA_BROKERS:?broker requis}"
+      ORDERS_KAFKA_TOPIC: "${ORDERS_KAFKA_TOPIC:?topic de test requis}"
+~~~
+
+### Kubernetes
+
+Choisir un contexte accessible et un namespace dédié déjà provisionné avec le ConfigMap jwt-public-key et le Secret mtls-orders-service. Le Service cockroachdb doit résoudre le serveur de test. Adapter [database.yaml](k8s/orders-service/database.yaml) si host.docker.internal est indisponible. Prévoir Metrics Server. Les anciennes procédures de test de Docker Desktop dépendent de leur contexte local. Les commandes suivantes utilisent le contexte courant.
+
+~~~powershell
+kubectl config current-context
+$ns='orders-validation'
+kubectl -n $ns get configmap/jwt-public-key secret/mtls-orders-service -o name
+kubectl -n $ns apply -f k8s/orders-service/database.yaml -f k8s/orders-service/service.yaml
+kubectl set image --local -f k8s/orders-service/deployment.yaml orders-service=linnakh/orders-sevice:1.0-lab8-lab9 -o yaml |
+  kubectl set env --local -f - REGISTRY_ENABLED=false CATALOG_MODE=stub INVENTORY_MODE=stub SHIPPING_MODE=stub 'DATABASE_URL=postgresql://root@cockroachdb:26257/orders_lab8_test?sslmode=disable' -o yaml |
+  kubectl -n $ns apply -f -
+kubectl -n $ns rollout status deployment/orders-service
+kubectl -n $ns apply -f k8s/orders-service/hpa.yaml
+kubectl -n $ns get pods,svc,hpa
+~~~
+
+Pour valider Saga et Kafka, réserver une base propre à la campagne et la préparer comme ci-dessus. Avant le premier déploiement, remplacer le nom de base et ajouter à la ligne kubectl set env, avant -o yaml, les arguments suivants en adaptant le broker et le topic, par exemple `ORDERS_SAGA_ENABLED=true ORDERS_KAFKA_ENABLED=true KAFKA_BROKERS=kafka:9092 ORDERS_KAFKA_TOPIC=orders-validation-unique`. Ne pas mélanger des pods de modes différents pendant les écritures.
+
+### Reprise et cohérence
+
+- **Saga** — fournir Idempotency-Key sur le POST et conserver la même clé pour le même propriétaire et panier lors des reprises. Une opération en cours ou un contenu différent donne 409. Sans clé, deux POST sont indépendants. Examiner order_sagas et les preuves Inventory avant intervention. Le module interne sagaWorker.recover accepte seulement RELEASE_PENDING. Pour RELEASE_UNKNOWN, confirmer la restitution auprès d’Inventory avant confirmRelease. Ne jamais répéter aveuglément un appel incertain. [Analyse](docs/lab8/PROBLEM2_ANALYSIS.md) · [Choix](docs/lab8/PROBLEM2_SAGA_CHOICE.md) · [Implémentation](docs/lab8/PROBLEM2_IMPLEMENTATION.md) · [Tests](docs/lab8/PROBLEM2_VALIDATION.md).
+- **Outbox** — OrderCreated, OrderPaid, OrderShipped, OrderDelivered et OrderCancelled sont enregistrés dans la transaction SQL. Une annulation reste held jusqu’à confirmation de restitution ou devient void en cas de restauration. En cas de panne, rétablir le même broker et le même topic, vérifier les lignes ready et les tentatives. Le worker reprend après expiration du bail. Une ligne held demande un rapprochement. Livraison au moins une fois, clé orderId, déduplication par eventId et version croissante par commande. Aucun rattrapage automatique des périodes désactivées. [CQRS](docs/lab8/PROBLEM3_CQRS.md) · [Contrat](docs/lab8/PROBLEM3_KAFKA_IMPLEMENTATION.md) · [Tests](docs/lab8/PROBLEM3_VALIDATION.md).
+
+### Résultats et limites
+
+La [campagne finale](docs/lab8/FINAL_VALIDATION.md) comprend 57 tests Node, 8 CockroachDB, 14 Saga, 12 Outbox, 4 contrôles HPA et 15 requêtes HTTP dans chacun des deux environnements Compose et Kubernetes. Les neuf événements relus sur Kafka et les essais de reprise après remplacement de pods sont documentés séparément.
+
+Q11 reste partielle. Les stubs ne prouvent pas la restitution distante unique, les refus ou abandons de paiement, les remboursements ni l’arrêt de Shipping. Confirmer la responsabilité RabbitMQ et tester le parcours Gateway avec les applications partenaires. Q14 attend la répartition du Read Model, du consommateur Analytics et de l’API agrégée. Valider avec le groupe le schéma Kafka, la sécurité du transport et la reprise historique.
 
 ## LAB 9 — Orders avec les identités de l’équipe
 

@@ -32,7 +32,7 @@ function createApp({ orderService, frontendOrigin, auth = createJwtAuth() }) {
   }));
 
   app.post("/api/orders", wrap(async (req, res) => {
-    res.status(201).json(await orderService.create({ ...req.body, userId: req.user.id }));
+    res.status(201).json(await orderService.create({ ...req.body, userId: req.user.id }, req.get("Idempotency-Key")));
   }));
 
   app.patch("/api/orders/:id/status", wrap(async (req, res) => {
